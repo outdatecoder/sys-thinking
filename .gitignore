@@ -1,0 +1,11 @@
+# Playwright 会话目录与调试截图（每次跑测试都会生成）
+.tmp_*
+.tmp_*.png
+
+# 手工备份
+.bak/
+
+# 系统与编辑器
+Thumbs.db
+desktop.ini
+.DS_Store

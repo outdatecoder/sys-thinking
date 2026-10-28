@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统思维学习工作台 · 首页原型</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --paper:#F7F5F0; --card:#FCFBF9; --white:#fff;
+  --ink:#3D4844; --ink2:#6B7671; --ink3:#8C938E;
+  --line:#E3DED4; --line2:#DCD7CD;
+  --green:#2F6F62; --ok:#2F7A4F; --bad:#B4483A; --amber:#B08127;
+  --lock:#EFEBE3;
+  --zA:50px; --zC:66px; --zD:240px;
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+
+/* ================= 工装条（不属于产品 UI） ================= */
+.rig{
+  position:sticky; top:0; z-index:60;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  padding:10px 16px; background:#262C29; color:#E8E5DE;
+  font-size:12.5px; border-bottom:1px solid #141917;
+}
+.rig-title{font-weight:600; letter-spacing:.06em; color:#9FB3AC; margin-right:4px}
+.seg{display:flex; border:1px solid #444E4A; border-radius:7px; overflow:hidden}
+.seg button{padding:5px 10px; font-size:12px; color:#B9C4C0; border-right:1px solid #444E4A; min-height:26px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#2F6F62; color:#fff}
+.seg button:hover:not(.on){background:#333B38}
+.chk{display:inline-flex; align-items:center; gap:5px; color:#B9C4C0; cursor:pointer; user-select:none}
+.chk input{accent-color:#2F6F62; width:14px; height:14px; margin:0}
+.rig-note{margin-left:auto; color:#78857F; font-size:11.5px}
+
+/* ================= 设备框 ================= */
+.stage{padding:22px 16px 40px; display:flex; flex-direction:column; align-items:center; gap:18px}
+.app{
+  width:var(--devw,1024px); max-width:100%;
+  height:var(--devh,720px);
+  display:flex; flex-direction:column;
+  background:var(--card); color:var(--ink);
+  border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  box-shadow:0 12px 40px rgba(61,72,68,.13);
+  position:relative;
+  font-size:15px;
+}
+.app.narrow{--zD:0px}
+
+/* ---------- A 区 状态条 ---------- */
+.zA{
+  height:var(--zA); flex:0 0 var(--zA);
+  display:flex; align-items:center; gap:10px; padding:0 14px;
+  border-bottom:1px solid var(--line); background:var(--card);
+  position:relative; z-index:5;
+}
+.brand{display:flex; align-items:center; gap:8px; min-width:0}
+.mark{width:20px;height:20px;flex:0 0 20px}
+.bname{font-weight:600; font-size:15.5px; letter-spacing:.02em; white-space:nowrap}
+.streak{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:12.5px; color:var(--ink2); white-space:nowrap;
+  padding-left:9px; margin-left:2px; border-left:1px solid var(--line);
+}
+.streak b{color:var(--green); font-weight:600}
+.a-right{margin-left:auto; display:flex; align-items:center; gap:8px}
+.pill{
+  height:40px; padding:0 13px; border-radius:20px;
+  border:1px solid var(--line2); background:var(--white);
+  font-size:12.5px; color:var(--ink2); white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.pill:hover{border-color:var(--green); color:var(--green)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.iconbtn{
+  width:40px; height:40px; border-radius:8px;
+  display:inline-flex; align-items:center; justify-content:center; color:var(--ink2);
+}
+.iconbtn:hover{background:var(--lock); color:var(--ink)}
+.backbtn{
+  display:inline-flex; align-items:center; gap:5px;
+  height:40px; padding:0 12px 0 6px; border-radius:8px;
+  font-size:14px; color:var(--green); font-weight:500;
+  order:-1;
+}
+.backbtn:hover{background:#EAF2EF}
+
+/* ---------- 主体 B + D ---------- */
+.zbody{flex:1; display:flex; min-height:0}
+.zB{flex:1; min-width:0; overflow-y:auto; overflow-x:hidden; padding:18px 20px 22px; position:relative}
+.zB::-webkit-scrollbar{width:8px}
+.zB::-webkit-scrollbar-thumb{background:var(--line2); border-radius:4px}
+.zD{
+  flex:0 0 var(--zD); width:var(--zD);
+  border-left:1px solid var(--line);
+  padding:18px 16px; overflow-y:auto; background:#FAF8F4;
+}
+.app.narrow .zD{display:none}
+
+/* ---------- C 区 操作条 ---------- */
+.zC{
+  height:var(--zC); flex:0 0 var(--zC);
+  display:flex; align-items:center; gap:10px; padding:0 14px;
+  border-top:1px solid var(--line); background:var(--card);
+  position:relative; z-index:5;
+}
+.btn{
+  min-height:44px; padding:0 18px; border-radius:9px;
+  font-size:15px; font-weight:500;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  white-space:nowrap; transition:background .12s,border-color .12s;
+}
+.btn.primary{background:var(--green); color:#fff; flex:1; min-height:46px; font-size:15.5px}
+.btn.primary:hover{background:#285F54}
+.btn.ghost{border:1px solid var(--line2); background:var(--white); color:var(--ink2); font-size:14px}
+.btn.ghost:hover{border-color:var(--green); color:var(--green)}
+.btn.lined{
+  border:1px solid var(--green); color:var(--green); background:var(--white);
+  min-height:38px; padding:0 14px; font-size:13.5px; font-weight:500; border-radius:8px;
+}
+.task .btn.lined{min-width:80px}
+.btn.lined:hover{background:#EAF2EF}
+.btn[disabled]{cursor:not-allowed}
+.btn.ghost[disabled]{color:var(--ink3); border-color:var(--line); background:var(--lock)}
+.btn.ghost[disabled]:hover{border-color:var(--line); color:var(--ink3)}
+
+/* ---------- 区块 ---------- */
+.blk + .blk{margin-top:22px}
+.blk-h{display:flex; align-items:baseline; gap:10px; margin-bottom:3px}
+.blk-h h1{font-size:19px; font-weight:600; letter-spacing:.01em}
+.blk-h .meta{margin-left:auto; font-size:12.5px; color:var(--ink3); white-space:nowrap}
+.blk-sub{font-size:13px; color:var(--ink2); margin-bottom:12px; text-wrap:pretty}
+.linkish{
+  color:var(--green); border-bottom:1px dotted var(--green);
+  font-size:13px; padding:5px 3px; margin:-5px -3px;
+  display:inline-block; line-height:1.5;
+}
+.linkish:hover{background:#EAF2EF}
+
+/* ---------- 任务行 ---------- */
+.tasks{display:flex; flex-direction:column; gap:8px}
+.task{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 13px; border:1px solid var(--line); border-radius:10px;
+  background:var(--white); position:relative;
+}
+.task::before{
+  content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px;
+  border-radius:0 3px 3px 0; background:var(--line2);
+}
+.task[data-k=recall]::before{background:var(--amber)}
+.task[data-k=push]::before{background:var(--green)}
+.task[data-k=wrong]::before{background:var(--bad)}
+.task[data-k=ice]::before{background:var(--ink3)}
+.task.done{background:#FAF9F6}
+.task.done::before{background:var(--ok)}
+.t-no{
+  flex:0 0 22px; height:22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600;
+  background:var(--lock); color:var(--ink2);
+}
+.task.done .t-no{background:#E4F0E8; color:var(--ok)}
+.t-main{flex:1; min-width:0}
+.t-top{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.t-tag{
+  font-size:11.5px; padding:1px 6px; border-radius:4px;
+  background:var(--lock); color:var(--ink2); white-space:nowrap;
+}
+.t-tag.amber{background:#FAF0DC; color:#8A6417}
+.t-tag.green{background:#EAF2EF; color:var(--green)}
+.t-tag.red{background:#FBE9E6; color:var(--bad)}
+.t-title{font-size:14.5px; font-weight:500; letter-spacing:.01em}
+.t-sub{font-size:12.5px; color:var(--ink2); margin-top:2px; text-wrap:pretty}
+.app.narrow .t-sub{font-size:12px}
+.tmeta{color:var(--ink3); white-space:nowrap; margin-left:9px; font-size:12px}
+.app.narrow .tmeta{display:none}
+.t-done{
+  font-size:12.5px; color:var(--ok); white-space:nowrap;
+  display:flex; align-items:center; gap:5px;
+}
+
+/* ---------- 课程地图 ---------- */
+.map{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.app.narrow .map{grid-template-columns:1fr}
+.mod{
+  text-align:left; padding:11px 12px; border-radius:10px;
+  border:1px solid var(--line); background:var(--white);
+  display:flex; flex-direction:column; gap:4px; min-height:88px;
+  position:relative; transition:border-color .12s, box-shadow .12s;
+}
+.mod:hover{border-color:var(--line2); box-shadow:0 2px 10px rgba(61,72,68,.06)}
+.mod-k{display:flex; align-items:center; gap:7px}
+.mod-code{font-size:11.5px; font-weight:600; color:var(--ink3); letter-spacing:.06em}
+.mod-name{font-size:15px; font-weight:600}
+.mod-goal{font-size:12.5px; color:var(--ink2); line-height:1.45}
+.mod-foot{margin-top:auto; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink3)}
+.mod-bar{height:3px; border-radius:2px; background:var(--lock); overflow:hidden; margin-top:2px}
+.mod-bar i{display:block; height:100%; background:var(--green)}
+.mod.done{border-color:#CFE0D8; background:#FBFDFC}
+.mod.done .mod-bar i{background:var(--ok)}
+.mod.learning{border-color:#BFD8D0; background:#FCFDFC; box-shadow:0 0 0 1px #EAF2EF inset}
+.mod.locked{background:#F4F1EB; border-style:dashed; cursor:not-allowed}
+.mod.locked .mod-name{color:var(--ink2)}
+.mod.notready{background:transparent; border-style:dotted; cursor:not-allowed; opacity:.72}
+.mod.notready .mod-name{color:var(--ink2)}
+.mod .act{position:absolute; right:11px; top:11px; font-size:11.5px; color:var(--green); font-weight:500}
+.mod.locked .act,.mod.notready .act{color:var(--ink3)}
+.shake{animation:sk .3s}
+@keyframes sk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* ---------- 信息栏 ---------- */
+.d-h{font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--ink3); margin-bottom:9px}
+.d-sec + .d-sec{margin-top:22px; padding-top:18px; border-top:1px solid var(--line)}
+.d-rule{counter-reset:d; display:flex; flex-direction:column; gap:11px}
+.d-rule li{display:flex; gap:8px; font-size:12.5px; line-height:1.55; color:var(--ink2)}
+.d-rule li b{color:var(--ink); font-weight:600}
+.d-rule .rn{
+  flex:0 0 17px; height:17px; border-radius:50%; background:var(--lock);
+  color:var(--ink2); font-size:10.5px; font-weight:600;
+  display:flex; align-items:center; justify-content:center; margin-top:2px;
+}
+.d-kv{display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; color:var(--ink2)}
+.d-kv b{color:var(--ink); font-weight:600}
+.d-note{
+  margin-top:12px; padding:9px 10px; border-radius:8px;
+  background:#F4F1EB; font-size:12px; color:var(--ink2); line-height:1.5;
+}
+
+/* ---------- 原因提示条 ---------- */
+.hint{
+  position:absolute; left:14px; right:calc(var(--zD) + 14px); bottom:calc(var(--zC) + 12px);
+  z-index:30; display:flex; align-items:flex-start; gap:9px;
+  padding:11px 13px; border-radius:9px;
+  background:#3D4844; color:#F2F0EA;
+  font-size:13.5px; line-height:1.5;
+  box-shadow:0 6px 22px rgba(40,48,45,.22);
+  animation:hin .18s ease-out;
+}
+@keyframes hin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hint .hi{flex:0 0 16px; margin-top:1px; color:#D6C48F}
+.hint .hx{margin-left:auto; color:#A9B4B0; font-size:16px; line-height:1; padding:0 2px}
+
+/* ---------- 侧滑面板 ---------- */
+.scrim{position:absolute; inset:0; background:rgba(40,48,45,.16); z-index:40; animation:fd .15s}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.drawer{
+  position:absolute; top:0; right:0; bottom:0; width:330px; max-width:92%;
+  background:var(--card); border-left:1px solid var(--line); z-index:41;
+  display:flex; flex-direction:column;
+  animation:dr .2s ease-out;
+}
+@keyframes dr{from{transform:translateX(22px);opacity:.4}to{transform:none;opacity:1}}
+.dr-h{display:flex; align-items:center; gap:8px; padding:16px 16px 12px; border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:16px; font-weight:600}
+.dr-h .x{margin-left:auto; width:32px;height:32px; color:var(--ink2); font-size:19px; line-height:1}
+.dr-b{flex:1; overflow-y:auto; padding:16px}
+.dr-b p.lede{font-size:13px; color:var(--ink2); margin-bottom:14px}
+
+.grid24{display:grid; grid-template-columns:repeat(6,1fr); gap:6px}
+.cell{
+  aspect-ratio:1; border-radius:5px; background:var(--lock);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--ink3); border:1px solid transparent;
+}
+.cell.ok{background:#DFEDE4; color:#256B45; border-color:#C6DCCE}
+.cell.learning{background:#EAF2EF; color:var(--green); border-color:#BFD8D0}
+.cell.due{background:#FAF0DC; color:#8A6417; border-color:#EBD9B3}
+.legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; font-size:11.5px; color:var(--ink2)}
+.legend span{display:inline-flex; align-items:center; gap:4px}
+.legend i{width:9px;height:9px;border-radius:2px;display:block}
+
+.setrow{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+.setrow:last-child{border-bottom:0}
+.setrow .lbl{flex:1}
+.setrow .lbl i{display:block; font-style:normal; font-size:11.5px; color:var(--ink3); margin-top:1px}
+.mini{display:flex; border:1px solid var(--line2); border-radius:6px; overflow:hidden}
+.mini button{padding:5px 9px; font-size:12px; color:var(--ink2); border-right:1px solid var(--line2)}
+.mini button:last-child{border-right:0}
+.mini button.on{background:var(--green); color:#fff}
+.danger{color:var(--bad); border-color:#E4C6C1}
+.danger:hover{background:#FBE9E6; border-color:var(--bad); color:var(--bad)}
+
+/* ---------- 二级视图：模块内 ---------- */
+.mhead{display:flex; align-items:flex-start; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:16px}
+.mhead .big{font-size:22px; font-weight:600; line-height:1.3}
+.mhead .sub{font-size:13px; color:var(--ink2); margin-top:3px}
+.mhead .stat{margin-left:auto; text-align:right; font-size:12.5px; color:var(--ink3); white-space:nowrap}
+.mhead .stat b{display:block; font-size:17px; color:var(--green); font-weight:600}
+.atoms{display:flex; flex-direction:column; gap:7px}
+.atom{
+  display:flex; align-items:center; gap:11px;
+  padding:11px 13px; border:1px solid var(--line); border-radius:9px; background:var(--white);
+}
+.atom .aid{font-size:11.5px; font-weight:600; color:var(--ink3); letter-spacing:.05em; flex:0 0 40px}
+.atom .anm{font-size:14.5px; font-weight:500}
+.atom .asub{font-size:12px; color:var(--ink2); margin-top:2px}
+.atom .aright{margin-left:auto; display:flex; align-items:center; gap:8px}
+.atom.locked{background:#F7F5F0; border-style:dashed}
+.atom.locked .anm,.atom.locked .asub{color:var(--ink3)}
+.stagetrack{display:flex; gap:2px}
+.stagetrack i{width:5px; height:13px; border-radius:1.5px; background:var(--lock); display:block}
+.stagetrack i.on{background:var(--ok)}
+.stagetrack i.cur{background:var(--green)}
+.stagetrack i.amber{background:var(--amber)}
+
+/* ---------- 占位屏 ---------- */
+.placeholder{
+  border:1px dashed var(--line2); border-radius:11px; padding:28px 22px;
+  text-align:center; background:#FAF8F4; margin-top:8px;
+}
+.placeholder h3{font-size:16px; font-weight:600; margin-bottom:6px}
+.placeholder p{font-size:13.5px; color:var(--ink2); max-width:430px; margin:0 auto}
+.placeholder .codepath{
+  display:inline-block; margin-top:14px; font-size:12px; color:var(--ink3);
+  background:var(--white); border:1px solid var(--line); border-radius:6px; padding:5px 10px;
+}
+
+/* ---------- 空 / 完成态 ---------- */
+.emptybox{
+  padding:26px 18px; text-align:center; border:1px solid var(--line);
+  border-radius:11px; background:#FAF9F6;
+}
+.emptybox h3{font-size:16px; font-weight:600; margin-bottom:6px}
+.emptybox p{font-size:13.5px; color:var(--ink2)}
+.finishline{
+  display:flex; align-items:center; gap:8px; justify-content:center;
+  margin-top:12px; font-size:12.5px; color:var(--ink2);
+}
+
+/* ================= 标注模式 ================= */
+body.anno .zA,body.anno .zB,body.anno .zC,body.anno .zD{
+  outline:1px dashed #C08A3E; outline-offset:-1px;
+}
+body.anno .zA::after,body.anno .zC::after{
+  content:attr(data-zone); position:absolute;
+  font-size:10px; color:#9A6D22; background:#FBF3E2; padding:0 4px; border-radius:3px;
+  letter-spacing:.04em; z-index:9;
+}
+body.anno .zA::after{ top:auto; bottom:1px; left:6px }
+body.anno .zC::after{ top:0; bottom:auto; left:50%; transform:translateX(-50%); font-size:9.5px; padding:0 3px }
+body.anno .zC .n{ top:2px; left:2px }
+body.anno .zB::before{
+  content:attr(data-zone);
+  position:sticky; top:0; z-index:9;
+  display:inline-block; margin-bottom:6px;
+  font-size:10px; color:#9A6D22; background:#FBF3E2;
+  padding:1px 5px; border-radius:3px; letter-spacing:.04em;
+}
+body.anno .brand .n{top:1px; left:1px}
+body.anno .zD::before{
+  content:attr(data-zone); display:block; font-size:10px; color:#9A6D22;
+  background:#FBF3E2; padding:0 4px; border-radius:3px; margin-bottom:8px; width:fit-content;
+}
+.n{
+  display:none; position:absolute; top:-7px; left:-7px; z-index:20;
+  width:16px; height:16px; border-radius:50%;
+  background:#9A6D22; color:#fff; font-size:10px; font-weight:600;
+  align-items:center; justify-content:center; font-style:normal;
+  box-shadow:0 1px 3px rgba(0,0,0,.18);
+}
+body.anno .n{display:flex}
+.pos{position:relative}
+
+/* ================= 规格说明区 ================= */
+.spec{max-width:1024px; margin:0 auto; padding:0 16px 70px; font-size:14px}
+.spec-in{border:1px solid var(--line); border-radius:12px; background:var(--white); padding:26px 26px 30px}
+.spec h2{font-size:18px; font-weight:600; margin:30px 0 10px; padding-top:16px; border-top:1px solid var(--line)}
+.spec h2:first-of-type{margin-top:0; padding-top:0; border-top:0}
+.spec h3{font-size:14.5px; font-weight:600; margin:18px 0 7px; color:var(--green)}
+.spec p{font-size:13.5px; color:var(--ink2); margin:7px 0; line-height:1.7}
+.spec p strong{color:var(--ink)}
+.spec code{font-family:ui-monospace,"SF Mono",Consolas,monospace; font-size:12px; background:#F4F1EB; border-radius:3px; padding:1px 4px}
+.tbl{width:100%; border-collapse:collapse; margin:9px 0 4px; font-size:12.5px}
+.tbl caption{caption-side:top; text-align:left; font-size:12px; color:var(--ink3); padding-bottom:5px}
+.tbl th,.tbl td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; line-height:1.55}
+.tbl th{background:#F7F5F0; font-weight:600; font-size:12px; color:var(--ink2); white-space:nowrap}
+.tbl td strong{color:var(--ink)}
+.tbl tbody tr:nth-child(even) td{background:#FCFBF9}
+.k{display:inline-block; font-size:11px; padding:0 5px; border-radius:3px; background:var(--lock); color:var(--ink2); margin-right:3px}
+.k.g{background:#EAF2EF; color:var(--green)}
+.k.o{background:#DFEDE4; color:var(--ok)}
+.k.a{background:#FAF0DC; color:#8A6417}
+.k.r{background:#FBE9E6; color:var(--bad)}
+.callout{
+  border-left:3px solid var(--green); background:#F6FAF8; padding:11px 14px;
+  border-radius:0 8px 8px 0; margin:12px 0; font-size:13px; color:var(--ink2); line-height:1.65;
+}
+.callout b{color:var(--ink)}
+.warnline{border-left-color:var(--bad); background:#FDF6F4}
+.warnline b{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<!-- ===================== 工装条 ===================== -->
+<div class="rig">
+  <span class="rig-title">原型工装</span>
+  <div class="seg" id="devSeg">
+    <button data-w="390" data-h="760">手机 390</button>
+    <button data-w="880" data-h="720">平板 880</button>
+    <button data-w="1024" data-h="720" class="on">桌面 1024</button>
+  </div>
+  <div class="seg" id="sceneSeg">
+    <button data-s="normal" class="on">常规</button>
+    <button data-s="fresh">新用户</button>
+    <button data-s="done">今日已完</button>
+    <button data-s="nowrong">无错题</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="ckAnno"> 标注</label>
+  <label class="chk"><input type="checkbox" id="ckSpec" checked> 说明</label>
+  <span class="rig-note">示例数据，非真实学习记录</span>
+</div>
+
+<!-- ===================== 设备 ===================== -->
+<div class="stage">
+<div class="app" id="app">
+  <!-- A 区 -->
+  <header class="zA" id="zA" data-zone="A · 状态条 50px">
+    <div class="brand pos" id="brandWrap">
+      <i class="n">1</i>
+      <svg class="mark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.2" stroke="#2F6F62" stroke-width="1.5"/>
+        <path d="M10 4.2c2.4 2.1 2.4 3.5 0 5.8-2.4 2.3-2.4 3.7 0 5.8" stroke="#2F6F62" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="10" cy="10" r="1.5" fill="#2F6F62"/>
+      </svg>
+      <span class="bname">系统思维</span>
+      <span class="streak" id="streakBox">连续 <b id="streakN">12</b> 天</span>
+    </div>
+    <div class="a-right">
+      <button class="pill pos" id="btnMaster"><i class="n">2</i><span class="dot"></span><span id="masterTxt">掌握 5 / 24</span></button>
+      <button class="iconbtn pos" id="btnSet" aria-label="设置">
+        <i class="n">3</i>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="2.8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.8 4.8l1.4 1.4M13.8 13.8l1.4 1.4M15.2 4.8l-1.4 1.4M6.2 13.8l-1.4 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <button class="backbtn" id="btnBack" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      返回
+    </button>
+  </header>
+
+  <!-- B + D -->
+  <div class="zbody">
+    <main class="zB" id="zB" data-zone="B · 主内容区（唯一滚动区）" tabindex="-1"></main>
+    <aside class="zD" id="zD" data-zone="D · 信息栏 240px"></aside>
+  </div>
+
+  <!-- C 区 -->
+  <footer class="zC" id="zC" data-zone="C · 操作条 66px">
+    <button class="btn ghost pos" id="btnWrong"><i class="n">8</i><span id="wrongTxt">错题本 7</span></button>
+    <button class="btn primary pos" id="btnMain"><i class="n">9</i><span id="mainTxt">继续上次 · F-03 第 2 阶</span></button>
+  </footer>
+
+  <!-- 原因提示条 -->
+  <div class="hint" id="hint" hidden>
+    <span class="hi">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span id="hintTxt"></span>
+    <button class="hx" id="hintX" aria-label="关闭">×</button>
+  </div>
+
+  <!-- 侧滑面板容器 -->
+  <div id="drawerHost"></div>
+</div>
+</div>
+
+<!-- ===================== 规格说明区 ===================== -->
+<div class="spec" id="spec">
+<div class="spec-in">
+
+<h2 style="border-top:0;padding-top:0;margin-top:0">这份原型是什么</h2>
+<p>首页的<strong>可点击原型</strong>，不是线框图。上面那个框能点：切设备宽度、切四种场景、点任务、点课程卡、点锁定卡看原因、开掌握度面板。<strong>点不动的行为本身就是设计</strong>——不可用状态长什么样、为什么点不动、点了给什么回应，都在这一页里。</p>
+<p>配色、四区尺寸、六阶编号、24 个考点名称全部沿用前面已定的规格与真实题库数据，不是重新编的。</p>
+
+<h2>一、页面布局</h2>
+<h3>四区，只有 B 区滚动</h3>
+<table class="tbl">
+  <caption>尺寸来自《工作台原型图》「屏幕分区」，此处不改动</caption>
+  <thead><tr><th style="width:7%">区</th><th style="width:15%">名称</th><th style="width:12%">尺寸</th><th style="width:30%">首页放什么</th><th>约束</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>状态条</td><td>高 50px</td><td>标识 + 连续天数、掌握度胶囊、设置</td><td>3 个元素（首页无"返回"）。进入模块页时"返回"出现，占第 1 位，标识收成图标</td></tr>
+    <tr><td><strong>B</strong></td><td>主内容区</td><td>自适应</td><td>今天 3 件事 + 课程地图</td><td>唯一可滚动区。滚到底部时 C 区不移动</td></tr>
+    <tr><td><strong>C</strong></td><td>操作条</td><td>高 66px</td><td>左：错题本（次要）　右：继续上次（主）</td><td>固定底部，永不被内容推走。整页只有一个实心主按钮</td></tr>
+    <tr><td><strong>D</strong></td><td>信息栏</td><td>宽 240px</td><td>今天为什么是这三件、本周节奏</td><td>仅 ≥900px 出现，窄屏整块隐藏（内容不丢失，见下方说明）</td></tr>
+  </tbody>
+</table>
+
+<h3>B 区的两块，先后顺序不能换</h3>
+<p>先"今天做什么"，再"我在哪"。反过来的首页会变成一张成绩单——用户打开先看到自己的进度，然后才想"今天干嘛"，中间那一秒的犹豫就是流失点。</p>
+
+<div class="callout"><b>为什么不用三栏或卡片瀑布。</b>这块屏幕只回答一个问题：现在做什么。多一个模块就多一次可能的犹豫。所以右栏不是"更多内容"，而是"这一屏的注解"——它解释为什么是这三件事，不做别的事。</div>
+
+<h2>二、交互细节</h2>
+
+<h3>今日三件事：不可自选，但必须给理由</h3>
+<p>任务不是用户挑的，所以「为什么是这三件」必须写在明处。D 区常驻排序规则，B 区标题旁还有一个「为什么」可点。理由排在最前，是因为<b>不可选的东西如果不给理由，用户会先怀疑系统，再怀疑自己</b>。</p>
+<table class="tbl">
+  <thead><tr><th style="width:8%">优先级</th><th style="width:20%">任务类型</th><th style="width:24%">触发条件</th><th>排序逻辑</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1</strong></td><td><span class="k a">到期复测</span></td><td>48 小时后到期，或进入 7 天窗口</td><td>硬优先。复测过期会让掌握度失真，其他任务都可以等</td></tr>
+    <tr><td><strong>2</strong></td><td><span class="k g">新内容推进</span></td><td>当前模块未完成</td><td>从上次中断的那一阶接着走，不从头开始</td></tr>
+    <tr><td><strong>3</strong></td><td><span class="k r">错题重做</span></td><td>错题本非空</td><td>按"过期程度"排，越早错的越靠前</td></tr>
+  </tbody>
+</table>
+<p>三类合计超过 3 项时，只显示 3 项，第 4 项起折叠为一行「还有 N 项」。<b>不显示总数，只显示今天要做的 3 项</b>——总数会变成压力，3 项是能做完的量。</p>
+
+<h3>任务行的四种状态</h3>
+<table class="tbl">
+  <thead><tr><th style="width:14%">状态</th><th style="width:22%">右侧按钮</th><th style="width:26%">行样式</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>未开始</td><td><span class="k g">开始</span></td><td>白底 + 左侧竖色条</td><td>新任务默认态</td></tr>
+    <tr><td>中断中</td><td><span class="k g">继续</span></td><td>同上，副标题写"上次卡在第 3 阶"</td><td>有中断记录时，"开始"自动变"继续"</td></tr>
+    <tr><td>已完成</td><td>无按钮，改为<span class="k o">已完成 14:20</span></td><td>底色转浅、竖条转绿</td><td><b>完成的任务不给"再刷一遍"</b>，避免刷题虚增掌握度</td></tr>
+    <tr><td>已过期</td><td><span class="k r">去重做</span></td><td>副标题写"3 道过期，不重做会掉回没学会"</td><td>过期不是删掉，是降级——必须还回来</td></tr>
+  </tbody>
+</table>
+
+<h3>课程地图：三种"点不动"必须长得不一样</h3>
+<p>这是首页最容易做坏的地方。三种不可用的原因完全不同，如果都做成"灰掉"，用户会以为是同一个问题反复戳，戳不动就关掉。</p>
+<table class="tbl">
+  <thead><tr><th style="width:16%">状态</th><th style="width:22%">外观</th><th style="width:30%">卡片上写什么</th><th>点下去发生什么</th></tr></thead>
+  <tbody>
+    <tr><td><span class="k g">可进入</span></td><td>实线框，白底，右下"进入"</td><td>学习中 2 / 6 · 待复测 1</td><td>进入该模块的考点列表</td></tr>
+    <tr><td><span class="k o">已掌握</span></td><td>浅绿底，右上"复习"</td><td>已掌握 6 / 6</td><td>进入复习清单（不计入掌握）</td></tr>
+    <tr><td><strong>前置未完成</strong></td><td>虚线框，米灰底，整卡不可点</td><td><b>"需先完成 M1"</b></td><td>轻抖一下 + 底部浮出原因条，说明缺哪几项</td></tr>
+    <tr><td><strong>内容未开放</strong></td><td>点线框，透明底，更淡</td><td><b>"内容还在做，先做前面的"</b></td><td>同上，但文案不同：<b>这不是你的问题</b></td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>前置锁定和内容未开放必须分开。</b>前者用户能努力解决，后者不能。混在一起，用户会以为"我学得不够所以打不开"，然后花时间找不存在的方法。M4—M7 目前在题库里还没有题，所以显示为"内容未开放"——<b>不假装它存在</b>。</div>
+
+<h3>锁定卡点了之后：浮条，不是弹窗</h3>
+<p>点锁定卡 → 卡片轻抖 0.3 秒 → B 区底部浮出一条深色提示，写明缺什么、还差几项，4 秒后自动消失，也可手动关。<b>不用弹窗</b>：弹窗必须遮住整屏、必须点确定才能继续，代价太大，而这个信息只需要被看一眼。</p>
+
+<h3>主按钮唯一</h3>
+<p>整页只有一个实心墨绿按钮，在 C 区右侧。B 区任务行的三个按钮全部是描边次级样式。这是"一屏一个主操作"的落地——如果任务行也用实心按钮，屏幕上会同时出现四个同等权重的"开始"，用户又得选一次。</p>
+
+<h3>防虚假完成在首页的体现</h3>
+<ul style="font-size:13.5px;color:var(--ink2);line-height:1.8;padding-left:18px;list-style:disc">
+  <li>任务行没有「跳过」「稍后提醒」「换一个」</li>
+  <li>已完成的任务不给「再刷一遍」，只给「复习」（不计入掌握）</li>
+  <li>今日 3 件全做完后，不推新任务，只写"明天再来"</li>
+  <li>锁定模块不提供"试一下"入口</li>
+</ul>
+<p>只要存在一条绕过路径，所有掌握度数据立刻失真。首页是这条规则的第一道闸。</p>
+
+<h3>触控与窄屏</h3>
+<table class="tbl">
+  <thead><tr><th style="width:24%">元素</th><th style="width:16%">实测高度</th><th>为什么不是同一个值</th></tr></thead>
+  <tbody>
+    <tr><td>C 区主按钮</td><td><strong>46px</strong></td><td>每屏只有一个，是拇指落点，给足</td></tr>
+    <tr><td>A 区胶囊 / 设置</td><td>40px</td><td>这两个是低频入口，40px 已高于 38 的下限，又不挤占 50px 的状态条</td></tr>
+    <tr><td>任务行按钮</td><td>38px</td><td>行本身 66px 高且整行只有右侧一个按钮，误触不到别的</td></tr>
+    <tr><td>课程卡（整卡可点）</td><td>88px</td><td>整卡是热区，远大于 44px</td></tr>
+    <tr><td>「为什么」文字链</td><td>30px</td><td>行内文字链，靠两侧留白补足；它是解释入口，不是主路径</td></tr>
+    <tr><td>窄屏断点</td><td>900px</td><td>D 区整块隐藏；课程地图从两列变一列</td></tr>
+    <tr><td>手机基准宽</td><td>390px</td><td>iPhone 12—15 逻辑宽度，最小验收基准</td></tr>
+  </tbody>
+</table>
+<p><strong>不统一成 44px 是判断过的</strong>：44px 是"拇指要准确命中"的下限，适用于每个屏唯一的关键动作。把状态条上的胶囊也做到 44px，会让 50px 的状态条被占满，视觉上反而失去层次。而 38—40px 配足够的外围留白，误触率并不高。</p>
+<p>D 区在窄屏隐藏后，内容不会丢：「为什么是这三件」变成 B 区标题旁那个「为什么」，点开进同一份说明。信息不删，只换入口。</p>
+
+<h2>三、全局设计</h2>
+
+<h3>颜色只承担五种状态，不自造第六种</h3>
+<table class="tbl">
+  <thead><tr><th style="width:14%">颜色</th><th style="width:14%">色值</th><th style="width:26%">唯一含义</th><th>首页出现在哪</th></tr></thead>
+  <tbody>
+    <tr><td><strong>墨绿</strong></td><td><code>#2F6F62</code></td><td>可操作 / 主按钮 / 学习中</td><td>主按钮、卡片"进入"、学习中卡片边框、掌握度胶囊圆点</td></tr>
+    <tr><td><strong>绿</strong></td><td><code>#2F7A4F</code></td><td>正确 / 已掌握</td><td>已掌握模块卡、六阶进度条全亮、已完成任务竖条</td></tr>
+    <tr><td><strong>红</strong></td><td><code>#B4483A</code></td><td>错误 / 待处理</td><td>错题任务竖条、过期提示</td></tr>
+    <tr><td><strong>琥珀</strong></td><td><code>#B08127</code></td><td>待复测 / 掌握存疑</td><td>复测任务竖条、待复测标签</td></tr>
+    <tr><td><strong>灰米</strong></td><td><code>#EFEBE3</code></td><td>锁定 / 不可用 / 未开始</td><td>锁定卡底、进度条空槽、序号圆点</td></tr>
+  </tbody>
+</table>
+<div class="callout warnline"><b>同一条铁律：颜色只区分对象，不标记对错。</b>这条在前面修图时踩过八次坑——一张图里"被强调的那条恰好是答案"。首页同理：琥珀色只表示"这个该复测了"，不能顺手表示"这个更容易错"。</div>
+
+<h3>字号与阅读基线</h3>
+<p>用户是初中毕业水平，不是小学生也不是专家。所以：正文 15px（不小于 14）、行高 1.62、句长不超过 25 字、术语第一次出现先给白话。界面上不出现"范式""涌现""基模"这类词当按钮文字——它们只出现在讲解页的正文里，并且第一次出现时带一句白话解释。</p>
+<div class="callout"><b>不出现"问家长""请老师确认"。</b>这是单人自学的工作台，假设旁边没有人。所有"需要人陪"的设计都要改成"系统能自己判"。</div>
+
+<h3>状态机：首页只有四种入口结果</h3>
+<table class="tbl">
+  <thead><tr><th style="width:20%">点击</th><th style="width:26%">去向</th><th>返回时回到哪</th></tr></thead>
+  <tbody>
+    <tr><td>任务行按钮</td><td>答题页（六阶中的某一阶）</td><td>回首页，该行变成"中断中"</td></tr>
+    <tr><td>课程卡（可进入 / 复习）</td><td>模块考点列表</td><td>回首页，滚动位置保留</td></tr>
+    <tr><td>锁定卡 / 未开放卡</td><td>不跳转，浮出原因条</td><td>—</td></tr>
+    <tr><td>掌握度胶囊</td><td>右侧滑出 24 格面板</td><td>点遮罩或关闭，回首页</td></tr>
+  </tbody>
+</table>
+<p>从任何二级页返回，<b>必须回到原来的滚动位置</b>。学习过程中反复进出是常态，每次返回都跳回顶部，会让人找不到刚才那一行。</p>
+
+<h3>四种场景都做了，边界比常态重要</h3>
+<p>工装条上可以切四个场景。常态最容易做，边界态才是真正会崩的地方：</p>
+<table class="tbl">
+  <thead><tr><th style="width:16%">场景</th><th style="width:38%">关键差异</th><th>要验证什么</th></tr></thead>
+  <tbody>
+    <tr><td>常规</td><td>1 项复测 + 1 项推进 + 1 项错题</td><td>三类任务同时在，排序是否一眼看懂</td></tr>
+    <tr><td>新用户</td><td>0 掌握、无中断记录、任务只有 2 项（冷启动测验 + 首个考点）</td><td>C 区主按钮是否正确变成"开始冷启动测验"</td></tr>
+    <tr><td>今日已完</td><td>3 项全部已完成，无新任务</td><td>是否真的不推新任务、不制造"还能再刷"的暗示</td></tr>
+    <tr><td>无错题</td><td>错题本 0</td><td>左按钮置灰 + 写"暂无错题"，而不是整块消失</td></tr>
+  </tbody>
+</table>
+
+<h3>和已有材料的关系</h3>
+<table class="tbl">
+  <thead><tr><th style="width:26%">这份原型用的</th><th style="width:30%">来自</th><th>是否改动</th></tr></thead>
+  <tbody>
+    <tr><td>四区尺寸、颜色语义</td><td>《工作台原型图》屏幕分区 + 颜色状态表</td><td>未改</td></tr>
+    <tr><td>24 个考点名称、8 个模块</td><td><code>系统思维题库数据.json</code>（24 atom）+ 评估报告八模块地图</td><td>未改，直接读</td></tr>
+    <tr><td>六阶编号、L0—L5</td><td>P0 第 5 节编排规则</td><td>未改</td></tr>
+    <tr><td>掌握判定三条件、48h 复测、7 天窗口</td><td>P0 第 5 节</td><td>未改，首页的"待复测"由它推出来</td></tr>
+    <tr><td>三种"点不动"的区分</td><td>本轮新增</td><td><b>新增</b>：原规格只写了"锁定卡不可点且写明原因"，没区分前置锁定与内容未开放</td></tr>
+    <tr><td>任务完成态不给"再刷"</td><td>本轮新增</td><td><b>新增</b>：把"防虚假完成"从答题页延伸到首页</td></tr>
+  </tbody>
+</table>
+
+<h3>这页没做的</h3>
+<p>答题页、讲解页、模块内考点列表都只做了<strong>占位跳转</strong>，能进能回，但不是完整界面。掌握度面板里的 24 格是示意数据。真实判分、持久化、复测调度都还没接。这份原型要验证的是<strong>首页的信息顺序和不可用状态</strong>，不是整条链路。</p>
+
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 真实数据 ==================== */
+var ATOMS = [
+  {id:'S-01', n:'系统三要件',   m:'M0'},
+  {id:'S-02', n:'目标藏在行为里', m:'M0'},
+  {id:'S-03', n:'边界由目的划定', m:'M0'},
+  {id:'S-04', n:'结构决定行为',  m:'M0'},
+  {id:'S-05', n:'涌现',        m:'M0'},
+  {id:'S-06', n:'连接的本质是信息', m:'M0'},
+  {id:'F-01', n:'存量与流量',    m:'M1'},
+  {id:'F-02', n:'存量只能由流量改变', m:'M1'},
+  {id:'F-03', n:'存量即缓冲',    m:'M1'},
+  {id:'F-04', n:'动态平衡',      m:'M1'},
+  {id:'F-05', n:'双存量与耦合',  m:'M1'},
+  {id:'F-06', n:'延迟来自存量',  m:'M1'},
+  {id:'L-01', n:'增强回路',      m:'M2'},
+  {id:'L-02', n:'调节回路',      m:'M2'},
+  {id:'L-03', n:'判定靠绕圈',    m:'M2'},
+  {id:'L-04', n:'S/O 与奇偶规则', m:'M2'},
+  {id:'L-05', n:'延迟导致振荡',  m:'M2'},
+  {id:'L-06', n:'主导地位转移',  m:'M2'},
+  {id:'I-01', n:'三层：事件／模式／结构', m:'M3'},
+  {id:'I-02', n:'行为模式图',    m:'M3'},
+  {id:'I-03', n:'六种基本行为模式', m:'M3'},
+  {id:'I-04', n:'被"线性"迷惑',  m:'M3'},
+  {id:'I-05', n:'被"延迟"迷惑',  m:'M3'},
+  {id:'I-06', n:'心智模式与范式', m:'M3'}
+];
+
+var MODULES = [
+  {k:'M0', n:'系统眼', goal:'判断一堆东西算不算系统', status:'done',   done:6, total:6},
+  {k:'M1', n:'浴缸',   goal:'用存量流量解释惯性、缓冲、延迟', status:'learn', done:2, total:6, due:1},
+  {k:'M2', n:'回路',   goal:'认出增强和调节，用奇偶规则判定', status:'lock', need:'M1', lack:4},
+  {k:'M3', n:'冰山',   goal:'把一句抱怨抬到结构层', status:'lock', need:'M2', lack:6},
+  {k:'M4', n:'基模',   goal:'从回路推出基模，不背名字', status:'notready'},
+  {k:'M5', n:'杠杆',   goal:'判断干预落在哪一层', status:'notready'},
+  {k:'M6', n:'边界与人', goal:'划边界，预判副作用', status:'notready'},
+  {k:'M7', n:'实战',   goal:'独立画完一张合格的系统循环图', status:'notready'}
+];
+
+/* ==================== 场景 ==================== */
+var SCENES = {
+  normal: {
+    streak:12, mastered:5, wrong:7, mode:'normal',
+    tasks:[
+      {k:'recall', tag:'复测', tagCls:'amber', no:1,
+       title:'M1 · L2 表征 B', sub:'昨晚答对了，今天再看一眼才算真会',
+       meta:'6 题 · 约 4 分钟', act:'开始'},
+      {k:'push', tag:'新内容', tagCls:'green', no:2,
+       title:'F-03 存量即缓冲 · 第 3 阶', sub:'上次在第 2 阶停下，从这里接着走',
+       meta:'8 题 · 约 8 分钟', act:'继续'},
+      {k:'wrong', tag:'错题', tagCls:'red', no:3,
+       title:'7 道错题重做', sub:'其中 3 道已过期，不重做会掉回没学会',
+       meta:'7 道 · 约 6 分钟', act:'去重做'}
+    ],
+    main:'继续上次 · F-03 第 3 阶'
+  },
+  fresh: {
+    streak:0, mastered:0, wrong:0, mode:'fresh',
+    tasks:[
+      {k:'start', tag:'起点', tagCls:'green', no:1,
+       title:'先做 6 道摸底题', sub:'看看你从哪一层开始，不记成绩',
+       meta:'6 题 · 约 5 分钟', act:'开始'},
+      {k:'push', tag:'第一课', tagCls:'green', no:2,
+       title:'S-01 系统三要件', sub:'看清一个系统由什么组成',
+       meta:'讲解 90 秒 + 8 题', act:'开始'}
+    ],
+    main:'开始摸底测验'
+  },
+  done: {
+    streak:13, mastered:5, wrong:4, mode:'done',
+    tasks:[
+      {k:'recall', tag:'复测', tagCls:'amber', no:1, done:true, when:'14:20',
+       title:'M1 · L2 表征 B', sub:'6 题全对', meta:''},
+      {k:'push', tag:'新内容', tagCls:'green', no:2, done:true, when:'14:41',
+       title:'F-03 存量即缓冲 · 第 3 阶', sub:'答对 6 / 8，第 4 阶解锁', meta:''},
+      {k:'wrong', tag:'错题', tagCls:'red', no:3, done:true, when:'14:52',
+       title:'7 道错题重做', sub:'6 道已转正，1 道明天再考', meta:''}
+    ],
+    main:'今天做完了'
+  },
+  nowrong: {
+    streak:12, mastered:5, wrong:0, mode:'nowrong',
+    tasks:[
+      {k:'recall', tag:'复测', tagCls:'amber', no:1,
+       title:'M1 · L2 表征 B', sub:'昨晚答对了，今天再看一眼才算真会',
+       meta:'6 题 · 约 4 分钟', act:'开始'},
+      {k:'push', tag:'新内容', tagCls:'green', no:2,
+       title:'F-03 存量即缓冲 · 第 3 阶', sub:'上次在第 2 阶停下，从这里接着走',
+       meta:'8 题 · 约 8 分钟', act:'继续'}
+    ],
+    main:'继续上次 · F-03 第 3 阶'
+  }
+};
+
+/* ==================== 状态 ==================== */
+var S = {
+  dev:'1024', devh:'720',
+  scene:'normal',
+  view:'home',        // home | module | quiz | lesson
+  mod:null,
+  anno:false
+};
+
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function cur(){ return SCENES[S.scene]; }
+
+var appEl = $('#app'), zB = $('#zB'), zD = $('#zD');
+
+/* ==================== 提示条 ==================== */
+var hintTimer = null;
+function hint(msg){
+  var h = $('#hint');
+  $('#hintTxt').textContent = msg;
+  h.hidden = false;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(function(){ h.hidden = true; }, 4200);
+}
+$('#hintX').addEventListener('click', function(){ $('#hint').hidden = true; });
+
+/* ==================== A 区 ==================== */
+function renderA(){
+  var c = cur();
+  $('#streakN').textContent = c.streak;
+  $('#streakBox').hidden = (S.view !== 'home');
+  $('#masterTxt').textContent = c.mastered === 0 ? '尚未开始' : ('掌握 ' + c.mastered + ' / 24');
+  $('.pill .dot').style.background = c.mastered === 0 ? '#B9B3A8' : '#2F6F62';
+  var back = $('#btnBack');
+  back.hidden = (S.view === 'home');
+  // 进入二级页时把标识收成图标
+  $('#brandWrap').style.display = (S.view === 'home') ? '' : 'none';
+}
+
+/* ==================== 首页 ==================== */
+function viewHome(){
+  var c = cur();
+  var h = '';
+
+  /* --- 今天三件事 --- */
+  var nTask = c.tasks.length;
+  var header = (c.mode === 'done') ? '今天 3 件事' : ('今天 ' + nTask + ' 件事');
+  h += '<section class="blk">';
+  h += '<div class="blk-h"><h1>' + header + '</h1>'
+     + '<span class="meta">' + (c.mode === 'done' ? '都做完了' : '约 ' + (nTask*6) + ' 分钟') + '</span></div>';
+  h += '<p class="blk-sub">系统按你的错因排的，不能自选。'
+     + '<button class="linkish" id="whyOrder">为什么是这几件</button></p>';
+
+  if (c.mode === 'done'){
+    h += '<ul class="tasks">';
+    c.tasks.forEach(function(t){
+      h += '<li class="task done" data-k="' + t.k + '">'
+         + '<i class="n">' + (t.no + 3) + '</i>'
+         + '<span class="t-no">' + t.no + '</span>'
+         + '<div class="t-main"><div class="t-top">'
+         + '<span class="t-tag ' + t.tagCls + '">' + esc(t.tag) + '</span>'
+         + '<span class="t-title">' + esc(t.title) + '</span></div>'
+         + '<div class="t-sub">' + esc(t.sub) + '</div></div>'
+         + '<span class="t-done">'
+         + '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M2.5 6.8l2.6 2.6L10.5 4" stroke="#2F7A4F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+         + esc(t.when) + '</span></li>';
+    });
+    h += '</ul>';
+    h += '<div class="emptybox" style="margin-top:14px">'
+       + '<h3>今天到此为止</h3>'
+       + '<p>明天 8:00 会按今天的错因重新排。现在多刷的题不算进掌握，只会让明天的复测变重。</p>'
+       + '</div>';
+  } else {
+    h += '<ul class="tasks">';
+    c.tasks.forEach(function(t){
+      h += '<li class="task" data-k="' + t.k + '">'
+         + '<i class="n">' + (t.no + 3) + '</i>'
+         + '<span class="t-no">' + t.no + '</span>'
+         + '<div class="t-main"><div class="t-top">'
+         + '<span class="t-tag ' + t.tagCls + '">' + esc(t.tag) + '</span>'
+         + '<span class="t-title">' + esc(t.title) + '</span></div>'
+         + '<div class="t-sub">' + esc(t.sub) + '<span class="tmeta">' + esc(t.meta) + '</span></div></div>'
+         + '<button class="btn lined" data-task="' + t.k + '">' + esc(t.act) + '</button>'
+         + '</li>';
+    });
+    h += '</ul>';
+    if (c.mode === 'normal'){
+      h += '<div class="finishline">三类合计 5 项，今天只排 3 项 · 其余排到明天</div>';
+    }
+  }
+  h += '</section>';
+
+  /* --- 课程地图 --- */
+  h += '<section class="blk pos">';
+  h += '<i class="n">7</i>';
+  h += '<div class="blk-h"><h1>课程地图</h1>'
+     + '<span class="meta">24 个考点 · 已就绪 4 / 8 块</span></div>';
+  h += '<p class="blk-sub">只能顺着走。前面的没过，后面的打不开。M4—M7 还在写。</p>';
+  h += '<div class="map">';
+  MODULES.forEach(function(m){
+    if (m.status === 'done'){
+      h += modCard(m, '复习', '已掌握 ' + m.done + ' / ' + m.total, 'done', m.done/m.total);
+    } else if (m.status === 'learn'){
+      h += modCard(m, '进入', '学习中 ' + m.done + ' / ' + m.total + (m.due ? ' · 待复测 ' + m.due : ''), 'learning', m.done/m.total);
+    } else if (m.status === 'lock'){
+      h += modCard(m, '锁定', '需先完成 ' + m.need + '（还差 ' + m.lack + ' 个考点）', 'locked', 0);
+    } else {
+      h += modCard(m, '未开放', '内容还在做，先做前面的', 'notready', 0);
+    }
+  });
+  h += '</div></section>';
+
+  zB.innerHTML = h;
+
+  /* 事件 */
+  var wo = $('#whyOrder');
+  if (wo) wo.addEventListener('click', function(){ openDrawer('why'); });
+  $$('[data-task]', zB).forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      goQuiz(b.getAttribute('data-task'));
+    });
+  });
+  $$('.mod', zB).forEach(function(card){
+    card.addEventListener('click', function(){
+      var st = card.getAttribute('data-st');
+      var k = card.getAttribute('data-k');
+      if (st === 'locked'){
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+        var m = MODULES.filter(function(x){ return x.k === k; })[0];
+        hint('M' + k.slice(1) + ' 要先完成 ' + m.need + '。' + m.need + ' 还差 ' + m.lack + ' 个考点，按顺序做就行。');
+        return;
+      }
+      if (st === 'notready'){
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+        hint('这个模块的题还在写，不是你没学够。先把 M0—M3 走完。');
+        return;
+      }
+      goModule(k);
+    });
+  });
+
+  renderD_home();
+  renderC();
+}
+
+function modCard(m, act, foot, st, pct){
+  var bar = (st === 'locked' || st === 'notready')
+    ? '<div class="mod-bar"><i style="width:0"></i></div>'
+    : '<div class="mod-bar"><i style="width:' + Math.round(pct*100) + '%"></i></div>';
+  return '<button class="mod ' + st + '" data-st="' + st + '" data-k="' + m.k + '">'
+    + '<span class="act">' + act + '</span>'
+    + '<span class="mod-k"><span class="mod-code">' + m.k + '</span>'
+    + '<span class="mod-name">' + esc(m.n) + '</span></span>'
+    + '<span class="mod-goal">' + esc(m.goal) + '</span>'
+    + bar
+    + '<span class="mod-foot">' + esc(foot) + '</span>'
+    + '</button>';
+}
+
+/* ==================== D 区 ==================== */
+function renderD_home(){
+  zD.innerHTML = ''
+    + '<div class="d-sec">'
+    + '<div class="d-h">今天为什么是这三件</div>'
+    + '<ol class="d-rule">'
+    + '<li><span class="rn">1</span><span><b>到期复测先做。</b>昨晚答对的题，今天再看一眼才算真会。过期不测，掌握度会虚高。</span></li>'
+    + '<li><span class="rn">2</span><span><b>再推新内容。</b>从上次停下的那一阶接着走，不从第一阶重来。</span></li>'
+    + '<li><span class="rn">3</span><span><b>最后清错题。</b>越早错的排越前，因为忘得越久。</span></li>'
+    + '</ol>'
+    + '<div class="d-note">三类合计 5 项，今天只排 3 项。剩下的排到明天，不会堆着。</div>'
+    + '</div>'
+    + '<div class="d-sec">'
+    + '<div class="d-h">这一周</div>'
+    + '<div class="d-kv"><span>连续天数</span><b>' + cur().streak + ' 天</b></div>'
+    + '<div class="d-kv"><span>已掌握考点</span><b>' + cur().mastered + ' / 24</b></div>'
+    + '<div class="d-kv"><span>平均每天</span><b>17 分钟</b></div>'
+    + '<div class="d-kv"><span>本周复测</span><b>3 次 · 过 3 次</b></div>'
+    + '</div>';
+}
+
+/* ==================== C 区 ==================== */
+/* 主按钮只有一个真实节点 #mainTxt，任何地方改文案都走这里，
+   不允许对整个 button 赋 textContent——那会把编号气泡和 span 一起冲掉 */
+function setMain(label, ghost){
+  var mw = $('#btnMain'), mt = $('#mainTxt');
+  mt.textContent = label;
+  mw.className = 'btn pos ' + (ghost ? 'ghost' : 'primary');
+  mw.style.flex = ghost ? '1' : '';
+}
+
+function renderC(){
+  var c = cur();
+  var bw = $('#btnWrong');
+  var wt = $('#wrongTxt');
+
+  if (c.wrong === 0){
+    bw.disabled = true;
+    wt.textContent = '暂无错题';
+  } else {
+    bw.disabled = false;
+    wt.textContent = '错题本 ' + c.wrong;
+  }
+
+  if (c.mode === 'done'){
+    setMain('自由复习（不计入掌握）', true);
+  } else {
+    setMain(c.main);
+  }
+}
+
+/* ==================== 模块页 ==================== */
+function goModule(k){
+  S.view = 'module'; S.mod = k;
+  renderA();
+  var m = MODULES.filter(function(x){ return x.k === k; })[0];
+  var list = ATOMS.filter(function(a){ return a.m === k; });
+
+  var h = '';
+  h += '<div class="mhead">'
+     + '<div><div class="big">' + m.k + '　' + esc(m.n) + '</div>'
+     + '<div class="sub">' + esc(m.goal) + '</div></div>'
+     + '<div class="stat"><b>' + m.done + ' / ' + m.total + '</b>个考点已掌握</div>'
+     + '</div>';
+
+  h += '<p class="blk-sub" style="margin-bottom:12px">6 个考点，每个 8 题。按顺序解锁，前一个没过不开下一个。</p>';
+  h += '<div class="atoms">';
+
+  var masteredUpTo = (k === 'M0') ? 6 : (k === 'M1' ? 2 : 0);
+  list.forEach(function(a, i){
+    var done = i < masteredUpTo;
+    var cur = (i === masteredUpTo);
+    if (done){
+      h += '<div class="atom" data-aid="' + a.id + '">'
+         + '<span class="aid">' + a.id + '</span>'
+         + '<div><div class="anm">' + esc(a.n) + '</div>'
+         + '<div class="asub">8 / 8 · 已掌握</div></div>'
+         + '<div class="aright">' + track(6, 6, false) 
+         + '<button class="btn lined" data-atom="' + a.id + '" data-act="review">复习</button></div></div>';
+    } else if (cur){
+      h += '<div class="atom" data-aid="' + a.id + '">'
+         + '<span class="aid">' + a.id + '</span>'
+         + '<div><div class="anm">' + esc(a.n) + '</div>'
+         + '<div class="asub">第 3 阶 · 上次停在这里</div></div>'
+         + '<div class="aright">' + track(6, 2, true)
+         + '<button class="btn lined" data-atom="' + a.id + '" data-act="go">继续</button></div></div>';
+    } else {
+      h += '<div class="atom locked">'
+         + '<span class="aid">' + a.id + '</span>'
+         + '<div><div class="anm">' + esc(a.n) + '</div>'
+         + '<div class="asub">先过 ' + list[i-1].id + '</div></div>'
+         + '<div class="aright">' + track(6, 0, false)
+         + '<span style="font-size:12px;color:#8C938E">锁定</span></div></div>';
+    }
+  });
+  h += '</div>';
+
+  zB.innerHTML = h;
+  zB.scrollTop = 0;
+
+  $$('[data-atom]', zB).forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var act = b.getAttribute('data-act');
+      goQuiz(act === 'review' ? 'review' : 'push', b.getAttribute('data-atom'));
+    });
+  });
+
+  zD.innerHTML = ''
+    + '<div class="d-sec"><div class="d-h">本关要求</div>'
+    + '<div class="d-kv"><span>考点数</span><b>6 个</b></div>'
+    + '<div class="d-kv"><span>每个考点</span><b>8 题 · 6 阶</b></div>'
+    + '<div class="d-kv"><span>算掌握的线</span><b>2 种表征过第 2 阶</b></div>'
+    + '<div class="d-kv"><span>还要复测</span><b>答对后隔一天</b></div>'
+    + '<div class="d-note">答对不等于学会。隔一天再答对一次，才记进掌握。</div>'
+    + '</div>'
+    + '<div class="d-sec"><div class="d-h">这一块怎么走</div>'
+    + '<ol class="d-rule">'
+    + '<li><span class="rn">1</span><span>先看 90 秒讲解，只有一个能拖的演示。</span></li>'
+    + '<li><span class="rn">2</span><span>六阶从低到高，答错不给下一题。</span></li>'
+    + '<li><span class="rn">3</span><span>答错会换个问法重考一次，不行就回看演示。</span></li>'
+    + '</ol></div>';
+
+  setMain('继续 · ' + (list[masteredUpTo] ? list[masteredUpTo].id + ' ' + list[masteredUpTo].n : ''));
+}
+
+function track(total, on, curOn){
+  var s = '<span class="stagetrack">';
+  for (var i=0;i<total;i++){
+    var cls = i < on ? 'on' : (curOn && i === on ? 'cur' : '');
+    s += '<i class="' + cls + '"></i>';
+  }
+  return s + '</span>';
+}
+
+/* ==================== 答题 / 讲解占位 ==================== */
+function goQuiz(kind, atomId){
+  S.view = 'quiz';
+  renderA();
+  var label = kind === 'review' ? '复习' : (kind === 'wrong' ? '错题重做' : (kind === 'recall' ? '复测' : '做题'));
+  if (kind === 'start') label = '摸底测验';
+  var atomLine = atomId ? ('考点 ' + atomId) : '';
+
+  zB.innerHTML = ''
+    + '<div class="mhead"><div>'
+    + '<div class="big">' + esc(label) + '</div>'
+    + '<div class="sub">' + esc(atomLine || '系统按当前进度排的题') + '</div></div></div>'
+    + '<div class="placeholder">'
+    + '<h3>这一屏是答题页</h3>'
+    + '<p>本原型只做首页，答题页已有可跑的版本（F-02 与 I-01 两个考点，含六阶、答错诊断、换问法、回看演示）。这里只是占位，用来验证"点得进、回得来"。</p>'
+    + '<span class="codepath">系统思维原型_可点击.html</span>'
+    + '</div>'
+    + '<div class="finishline" style="margin-top:18px">答错不给下一题，也不给跳过</div>';
+
+  zB.scrollTop = 0;
+  zD.innerHTML = ''
+    + '<div class="d-sec"><div class="d-h">答题页会用到</div>'
+    + '<div class="d-kv"><span>阶数</span><b>6 阶</b></div>'
+    + '<div class="d-kv"><span>每考点</span><b>8 题</b></div>'
+    + '<div class="d-kv"><span>答错后</span><b>换问法 1 次</b></div>'
+    + '</div>'
+    + '<div class="d-sec"><div class="d-h">首页这边只管</div>'
+    + '<div class="d-note">把题送到正确的那一阶，答完回来更新任务行的状态。判分细节不在这页。</div>'
+    + '</div>';
+  setMain('回到首页');
+}
+
+/* ==================== 侧滑面板 ==================== */
+function openDrawer(kind){
+  var host = $('#drawerHost');
+  var body = '', title = '';
+
+  if (kind === 'master'){
+    title = '掌握度';
+    body += '<p class="lede">24 个考点，每格一个。<b>答对一次不算</b>，隔一天再答对才转绿。</p>';
+    body += '<div class="grid24">';
+    var c = cur();
+    ATOMS.forEach(function(a, i){
+      var cls = '', txt = a.id.replace('-','');
+      if (i < c.mastered) cls = 'ok';
+      else if (i === c.mastered) { cls = 'due'; }
+      else if (i === c.mastered + 1) { cls = 'learning'; }
+      body += '<div class="cell ' + cls + '" title="' + a.id + ' ' + esc(a.n) + '">' + (cls ? a.id.slice(2) : '') + '</div>';
+    });
+    body += '</div>';
+    body += '<div class="legend">'
+      + '<span><i style="background:#DFEDE4"></i>已掌握</span>'
+      + '<span><i style="background:#EAF2EF"></i>学习中</span>'
+      + '<span><i style="background:#FAF0DC"></i>待复测</span>'
+      + '<span><i style="background:#EFEBE3"></i>没开始</span>'
+      + '</div>';
+    body += '<div class="d-note" style="margin-top:16px">数字对应考点编号：01 就是第一个考点。悬停能看到全名。</div>';
+  } else if (kind === 'set'){
+    title = '设置';
+    body += '<div class="setrow"><div class="lbl">字号<i>影响正文和题目，不影响按钮</i></div>'
+      + '<div class="mini"><button>小</button><button class="on">标准</button><button>大</button></div></div>';
+    body += '<div class="setrow"><div class="lbl">提示音<i>答题时的对错音</i></div>'
+      + '<div class="mini"><button class="on">开</button><button>关</button></div></div>';
+    body += '<div class="setrow"><div class="lbl">每天提醒<i>只在没做题的晚上发</i></div>'
+      + '<div class="mini"><button class="on">20:00</button><button>关</button></div></div>';
+    body += '<div class="setrow"><div class="lbl">导出学习记录<i>换设备时用，JSON 文件</i></div>'
+      + '<button class="btn ghost" style="min-height:34px;padding:0 11px;font-size:12.5px">导出</button></div>';
+    body += '<div class="setrow"><div class="lbl" style="color:#B4483A">清空全部进度<i>不能撤销</i></div>'
+      + '<button class="btn ghost danger" style="min-height:34px;padding:0 11px;font-size:12.5px">清空</button></div>';
+    body += '<div class="d-note" style="margin-top:14px">清空要连点两次，第二次才真的删。这是唯一一个需要二次确认的操作。</div>';
+  } else if (kind === 'why'){
+    title = '今天为什么是这三件';
+    body += '<p class="lede">任务不能自选，所以理由写在明处。</p>';
+    body += '<ol class="d-rule" style="gap:14px">'
+      + '<li><span class="rn">1</span><span><b>到期复测先做。</b>昨晚答对的，今天再看一眼才算真会。复测过期会让掌握度虚高——这是整个系统里最不能省的一步。</span></li>'
+      + '<li><span class="rn">2</span><span><b>再推新内容。</b>从上次停下的那一阶接着走。不从第一阶重来，是因为重来一遍只会重复你已经会的。</span></li>'
+      + '<li><span class="rn">3</span><span><b>最后清错题。</b>越早错的排越前，因为忘得越久，捡回来的代价越大。</span></li>'
+      + '</ol>';
+    body += '<div class="callout" style="margin-top:18px"><b>为什么不让自选。</b>你选的任务通常是最容易的，而最容易的往往是你已经会的。会的那部分再刷一遍很舒服，但掌握度不会动。</div>';
+  }
+
+  host.innerHTML = ''
+    + '<div class="scrim" id="scrim"></div>'
+    + '<div class="drawer" role="dialog" aria-modal="true">'
+    + '<div class="dr-h"><h2>' + esc(title) + '</h2><button class="x" id="drX" aria-label="关闭">×</button></div>'
+    + '<div class="dr-b">' + body + '</div></div>';
+
+  $('#scrim').addEventListener('click', closeDrawer);
+  $('#drX').addEventListener('click', closeDrawer);
+  $$('.mini button', host).forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('.mini button', b.parentNode).forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+}
+function closeDrawer(){ $('#drawerHost').innerHTML = ''; }
+
+/* ==================== 路由 ==================== */
+function goHome(){
+  S.view = 'home'; S.mod = null;
+  renderA(); viewHome(); zB.scrollTop = 0;
+}
+
+/* ==================== 事件绑定 ==================== */
+$('#btnBack').addEventListener('click', goHome);
+$('#btnMaster').addEventListener('click', function(){ openDrawer('master'); });
+$('#btnSet').addEventListener('click', function(){ openDrawer('set'); });
+$('#btnWrong').addEventListener('click', function(){
+  if (cur().wrong === 0) return;
+  goQuiz('wrong');
+});
+$('#btnMain').addEventListener('click', function(){
+  var c = cur();
+  if (c.mode === 'done'){ hint('今天的任务都完成了。想练可以进课程地图复习，但复习不计入掌握。'); return; }
+  if (S.view === 'module'){ goQuiz('push'); return; }
+  if (S.view === 'quiz'){ goHome(); return; }
+  goQuiz('push', 'F-03');
+});
+
+/* 工装 */
+$('#devSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  $$('#devSeg button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  appEl.style.setProperty('--devw', b.getAttribute('data-w') + 'px');
+  appEl.style.setProperty('--devh', b.getAttribute('data-h') + 'px');
+  appEl.classList.toggle('narrow', parseInt(b.getAttribute('data-w'), 10) < 900);
+});
+$('#sceneSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  $$('#sceneSeg button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  S.scene = b.getAttribute('data-s');
+  goHome();
+});
+$('#ckAnno').addEventListener('change', function(){
+  document.body.classList.toggle('anno', this.checked);
+});
+$('#ckSpec').addEventListener('change', function(){
+  $('#spec').hidden = !this.checked;
+});
+
+/* 初始 */
+goHome();
+
+})();
+</script>
+</body>
+</html>

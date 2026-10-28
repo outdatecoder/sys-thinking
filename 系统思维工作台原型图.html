@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统思维学习工作台 · 原型图与按键分布</title>
+<style>
+  :root{
+    --paper:#FAF9F6; --paper-2:#F3F1EC;
+    --ink:#16211E; --ink-2:#3D4844; --ink-3:#6B7671;
+    --line:#DCD7CD; --line-soft:#EAE6DE;
+    --meadows:#2F6F62; --meadows-bg:#EAF2EF; --meadows-2:#3C7A6C;
+    --qiu:#2B5B8A; --qiu-bg:#E9F0F7;
+    --sher:#A96E22; --sher-bg:#F7EEE0;
+    --ok:#2F7A4F; --warn:#B4483A; --mid:#B08127;
+    --shadow:0 1px 2px rgba(22,33,30,.04), 0 8px 24px rgba(22,33,30,.06);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 28px 100px;}
+  h1,h2,h3,h4{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-weight:700;letter-spacing:.01em;}
+  p{margin:0 0 14px;}
+  ul,ol{padding-left:22px;margin:0 0 14px;}
+  li{margin-bottom:7px;}
+
+  .hero{padding:66px 0 34px;border-bottom:1px solid var(--line);}
+  .kicker{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--meadows);font-weight:600;margin-bottom:16px;}
+  .hero h1{font-size:36px;line-height:1.3;margin:0 0 16px;letter-spacing:-.01em;}
+  .hero .sub{font-size:17.5px;color:var(--ink-2);margin:0 0 22px;max-width:800px;line-height:1.65;}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink-3);}
+
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 28px;margin:24px 0 0;font-size:14px;}
+  .toc a{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft);color:var(--ink-2);text-decoration:none;}
+  .toc a b{color:var(--meadows);font-family:Georgia,serif;flex:0 0 22px;}
+
+  section{padding-top:52px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px;}
+  .sec-num{font-family:Georgia,serif;font-size:14px;font-weight:700;color:var(--meadows);letter-spacing:.08em;}
+  .sec-head h2{font-size:25px;margin:0;}
+  .lede{font-size:16px;color:var(--ink-2);margin:0 0 16px;line-height:1.7;}
+  h3{font-size:18px;margin:30px 0 10px;}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--paper-2);padding:1px 5px;border-radius:4px;}
+
+  .tbl-wrap{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:10px;background:#fff;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--ink-3);padding:11px 15px 0;line-height:1.6;}
+  th{text-align:left;font-weight:700;font-size:12.5px;color:var(--ink-3);letter-spacing:.03em;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--paper-2);white-space:nowrap;}
+  td{padding:10px 13px;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.6;}
+  tr:last-child td{border-bottom:none;}
+
+  .note{border-left:3px solid var(--meadows);background:var(--meadows-bg);padding:13px 17px;border-radius:0 8px 8px 0;margin:18px 0;font-size:14px;color:var(--ink-2);}
+  .note.warn{border-left-color:var(--warn);background:#F8EDEB;}
+  .note .lbl{font-weight:700;color:var(--ink);margin-right:6px;}
+  .note p:last-child{margin-bottom:0;}
+
+  /* ================= 原型画布 ================= */
+  .frame{width:100%;max-width:860px;margin:16px auto 8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .frame.mobile{max-width:390px;}
+  .fchrome{height:30px;background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:5px;padding:0 12px;}
+  .fchrome i{width:8px;height:8px;border-radius:50%;background:#D3CDC2;display:block;}
+  .fchrome span{margin-left:auto;font-size:10.5px;color:#A39C90;letter-spacing:.06em;}
+
+  .zone{position:relative;}
+  .zone + .zone{border-top:none;}
+  /* 分区标注带：正常流，不做绝对定位，避免压住上一区的按钮 */
+  .zl{display:block;background:#FCFBF9;border-top:1px dashed #D9D3C8;border-bottom:1px dashed #EFEBE6;
+      padding:4px 12px;font-size:9.5px;letter-spacing:.1em;color:#A39C90;font-weight:700;}
+
+  /* A 状态条 */
+  .appbar{height:50px;display:flex;align-items:center;gap:12px;padding:0 16px;}
+  .brand{font-family:"Songti SC",Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.01em;}
+  .spacer{flex:1;}
+  .chip{font-size:12px;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap;}
+  .chip.ok{background:#EAF3EE;border-color:#CFE3D8;color:var(--ok);}
+
+  /* 按钮 */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:8px;
+       font-size:13.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;font-family:inherit;}
+  .btn.p{background:var(--meadows);color:#fff;}
+  .btn.g{background:#fff;border-color:var(--line);color:var(--ink-2);}
+  .btn.d{background:#EFEBE3;color:#A8A29A;}
+  .btn.lg{height:46px;padding:0 20px;font-size:14.5px;}
+  .btn.full{width:100%;}
+  .btn.txt{background:none;border:none;color:var(--ink-3);font-weight:500;padding:0 6px;}
+
+  .mk{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;
+      font-size:10px;font-weight:700;align-items:center;justify-content:center;font-family:Georgia,serif;flex:0 0 16px;}
+  .mk.on{background:var(--warn);}
+
+  /* B 主区 */
+  .body{padding:16px;}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .panel{border:1px solid var(--line-soft);border-radius:10px;padding:14px;background:#fff;}
+  .panel.tint{background:var(--paper-2);border-color:var(--line);}
+  .ptitle{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:7px;}
+  .ptitle .sub{font-weight:400;font-size:11.5px;color:var(--ink-3);}
+
+  .task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-soft);}
+  .task:last-child{border-bottom:none;}
+  .task .tx{flex:1;min-width:0;}
+  .task .tt{font-size:13px;font-weight:600;line-height:1.4;}
+  .task .td{font-size:11.5px;color:var(--ink-3);}
+
+  .ccard{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:#fff;display:flex;align-items:center;gap:10px;}
+  .ccard.lock{background:#F7F5F1;border-style:dashed;}
+  .ccard .cn{font-size:13px;font-weight:700;}
+  .ccard .cd{font-size:11px;color:var(--ink-3);}
+  .ccard .prog{margin-left:auto;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .meta{font-size:11.5px;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px;}
+  .tag{background:var(--paper-2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11px;color:var(--ink-2);}
+  .stem{font-size:14.5px;line-height:1.75;margin:0 0 12px;}
+  .figure{border:1px solid var(--line-soft);border-radius:8px;background:#FCFBF9;padding:8px;margin-bottom:12px;}
+  .figure svg{display:block;width:100%;height:auto;}
+
+  .opt{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:9px;font-size:13.5px;color:var(--ink-2);background:#fff;min-height:50px;}
+  .opt .k{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--line);font-size:11px;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;flex:0 0 19px;}
+  .opt.sel{border-color:var(--meadows);background:var(--meadows-bg);}
+  .opt.sel .k{border-color:var(--meadows);background:var(--meadows);color:#fff;}
+  .opt.right{border-color:var(--ok);background:#EDF6F0;}
+  .opt.right .k{border-color:var(--ok);background:var(--ok);color:#fff;}
+  .opt.wrong{border-color:var(--warn);background:#FBF0EE;}
+  .opt.wrong .k{border-color:var(--warn);background:var(--warn);color:#fff;}
+  .opt.lock{opacity:.55;}
+
+  /* C 操作条 */
+  .actionbar{height:66px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#FCFBF9;}
+  .actionbar .hint{font-size:11px;color:var(--ink-3);margin-left:auto;text-align:right;line-height:1.45;}
+
+  .diag{border:1px solid #EBD3CE;background:#FDF7F5;border-radius:10px;padding:13px 15px;margin-top:4px;}
+  .diag .dh{font-size:12.5px;font-weight:700;color:var(--warn);margin-bottom:7px;display:flex;align-items:center;gap:6px;}
+  .diag ol{margin:0 0 9px;padding-left:18px;font-size:13px;color:var(--ink-2);}
+  .diag li{margin-bottom:5px;}
+  .diag .fix{background:#fff;border:1px solid var(--line-soft);border-radius:7px;padding:9px 11px;font-size:12.5px;color:var(--ink-2);}
+  .diag .fix b{color:var(--ok);}
+  .probe{font-size:12px;color:var(--ink-3);margin-top:8px;border-top:1px dashed #EBD3CE;padding-top:8px;}
+
+  .dots{display:flex;gap:5px;align-items:center;}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#E4DFD6;display:block;}
+  .dots i.on{background:var(--meadows);}
+  .dots i.err{background:var(--warn);}
+
+  .banner{background:#FBF4E6;border-bottom:1px solid #EEDDBF;padding:9px 14px;font-size:12px;color:var(--sher);display:flex;align-items:center;gap:7px;}
+
+  .field{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff;}
+  .field .fl{font-size:11px;color:var(--ink-3);margin-bottom:3px;}
+  .field .fv{font-size:13px;color:#B3ADA3;}
+
+  .grid24{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
+  .cell{aspect-ratio:1;border-radius:4px;background:#EFEBE3;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#A8A29A;font-family:ui-monospace,monospace;}
+  .cell.a{background:#CFE3D8;color:#2F7A4F;}
+  .cell.b{background:#F3E2C4;color:#8A6418;}
+  .cell.c{background:#EAF2EF;color:#2F6F62;border:1px dashed #9BC2B7;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--ink-3);margin-top:9px;align-items:center;}
+  .legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
+
+  .cap{max-width:860px;margin:0 auto;font-size:12.5px;color:var(--ink-3);line-height:1.65;}
+  .cap b{color:var(--ink-2);}
+
+  /* 讲解屏专用 */
+  .axiom{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:17px;line-height:1.65;color:var(--ink);
+         border-left:3px solid var(--meadows);padding:2px 0 2px 12px;margin:0 0 12px;font-weight:700;}
+  .axiom em{font-style:normal;color:var(--meadows);}
+  .demo{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:stretch;}
+  .demo-box{border:1px solid var(--line-soft);border-radius:8px;background:#FCFBF9;padding:6px;display:flex;align-items:center;justify-content:center;}
+  .demo-box svg{display:block;width:100%;height:auto;}
+  .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .slider{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px 9px;}
+  .sl-top{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+  .sl-top b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .track{position:relative;height:5px;border-radius:3px;background:#E4DFD6;}
+  .track .fill{position:absolute;left:0;top:0;height:5px;border-radius:3px;background:var(--meadows);}
+  .track .knob{position:absolute;top:-5px;width:15px;height:15px;border-radius:50%;background:#fff;border:2.5px solid var(--meadows);transform:translateX(-50%);}
+  .scenes{display:flex;gap:6px;margin-top:9px;}
+  .scene{flex:1;text-align:center;font-size:11.5px;padding:6px 4px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink-3);}
+  .scene.on{border-color:var(--meadows);background:var(--meadows-bg);color:var(--meadows);font-weight:700;}
+  .glabel{display:flex;align-items:center;flex:0 0 auto;}
+  .mis{background:#FBF4E6;border:1px solid #EEDDBF;border-radius:8px;padding:8px 11px;font-size:12px;color:#7A5A1C;line-height:1.6;margin-top:9px;}
+  .mis b{color:#8A6418;}
+  .src{font-size:11px;color:#A39C90;line-height:1.65;margin-top:9px;border-top:1px dashed var(--line-soft);padding-top:7px;}
+  .src u{text-decoration-style:dotted;text-underline-offset:2px;}
+
+  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .rule{border:1px solid var(--line);border-radius:10px;background:#fff;padding:15px 17px;}
+  .rule .rn{font-family:Georgia,serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:.06em;}
+  .rule h4{margin:3px 0 6px;font-size:14.5px;}
+  .rule p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.7;}
+
+  .foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8;}
+
+  @media (max-width:900px){
+    .cols{grid-template-columns:1fr;}
+    .rules{grid-template-columns:1fr;}
+    .demo{grid-template-columns:1fr;}
+    .demo-box:first-child{max-width:200px;margin:0 auto;}
+  }
+  @media (max-width:820px){
+    .hero h1{font-size:28px;}
+    .toc{grid-template-columns:1fr;}
+    .wrap{padding:0 16px 70px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .frame,.panel,.rule{box-shadow:none;}
+    .frame{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Prototype · 中保真 · P0</div>
+  <h1>系统思维学习工作台<br>原型图与按键分布</h1>
+  <p class="sub">六个屏幕，按真实比例画。所有按钮带编号，下方给出位置、尺寸、出现条件与禁用规则——目标是拿这张图就能直接开工，不需要再来问"这个按钮放哪儿"。</p>
+  <div class="meta">
+    <span>基准尺寸：平板横屏 1024×768 / 手机 390×844</span>
+    <span>断点 900px</span>
+    <span>2026-10-20</span>
+  </div>
+
+  <nav class="toc">
+    <a href="#basis"><b>0</b>设计前提：尺寸、颜色、分区</a>
+    <a href="#s1"><b>1</b>首页 · 今日任务与课程地图</a>
+    <a href="#learn"><b>2</b>讲解页 · 概念与演示</a>
+    <a href="#s2"><b>3</b>答题页 · 正常态</a>
+    <a href="#s3"><b>4</b>答题页 · 答错诊断态</a>
+    <a href="#s4"><b>5</b>换问法重考 · 手机断点</a>
+    <a href="#s5"><b>6</b>章末测验与掌握度</a>
+    <a href="#keys"><b>7</b>按键总表</a>
+    <a href="#rules"><b>8</b>八条交互规则与状态矩阵</a>
+  </nav>
+</header>
+
+<!-- ===== 0 ===== -->
+<section id="basis">
+  <div class="sec-head"><span class="sec-num">00</span><h2>设计前提</h2></div>
+  <p class="lede">先说清三个前提，否则下面每个屏幕的按钮位置都说不通。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>三个前提</caption>
+      <thead><tr><th style="width:18%">项</th><th style="width:32%">决定</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td><strong>设备</strong></td><td>平板横屏为主，手机竖屏兼容；不做桌面大屏专用布局</td><td>学习场景是"沙发上拿着平板"，不是坐在工位。所有点击目标按触摸算，不按鼠标算</td></tr>
+        <tr><td><strong>单任务</strong></td><td>任何时刻页面上只有一个主操作（实心绿按钮）</td><td>这一层最容易出现"既想让你继续、又想让你复习"的纠结，用户会卡住。主操作唯一，次要动作降级为文字按钮</td></tr>
+        <tr><td><strong>防虚假完成</strong></td><td>答错后不提供"下一题"，也不提供"跳过"</td><td>这是整个产品的命门。只要存在跳过路径，所有掌握度数据立刻失真</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>屏幕分区</h3>
+  <div class="tbl-wrap">
+    <table>
+      <caption>四个区，每个区的高度固定，内容只在 B 区滚动</caption>
+      <thead><tr><th style="width:8%">区</th><th style="width:20%">名称</th><th style="width:14%">高度</th><th style="width:22%">放什么</th><th>约束</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A</strong></td><td>状态条</td><td>50px</td><td>返回、进度、提示、掌握度</td><td>固定，不随内容滚动；最多 4 个元素</td></tr>
+        <tr><td><strong>B</strong></td><td>主内容区</td><td>自适应</td><td>题干、图、选项、诊断卡</td><td><strong>唯一可滚动区</strong></td></tr>
+        <tr><td><strong>C</strong></td><td>操作条</td><td>66px</td><td>主操作 + 次操作</td><td>固定底部，永不被内容推走。只用两个按钮位：左次右主</td></tr>
+        <tr><td><strong>D</strong></td><td>信息栏</td><td>240px 宽</td><td>本题位置、本关要求</td><td>仅 ≥900px 出现；窄屏折叠为 A 区的一个图标</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>颜色只承担四种状态</h3>
+  <div class="tbl-wrap">
+    <table>
+      <caption>颜色语义：不自造第五种</caption>
+      <thead><tr><th style="width:16%">颜色</th><th style="width:22%">色值</th><th>唯一含义</th></tr></thead>
+      <tbody>
+        <tr><td><strong>墨绿</strong></td><td><code>#2F6F62</code></td><td>可操作 / 已选中 / 主按钮</td></tr>
+        <tr><td><strong>绿</strong></td><td><code>#2F7A4F</code></td><td>正确 / 已掌握</td></tr>
+        <tr><td><strong>红</strong></td><td><code>#B4483A</code></td><td>错误 / 你选了这个 / 诊断</td></tr>
+        <tr><td><strong>琥珀</strong></td><td><code>#B08127</code></td><td>待复测 / 提示过（掌握存疑）</td></tr>
+        <tr><td><strong>灰</strong></td><td><code>#EFEBE3</code></td><td>锁定 / 不可用 / 未开始</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 1 ===== -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>首页 · 今日任务与课程地图</h2></div>
+  <p class="lede">首页只回答一个问题：<strong>现在做什么</strong>。所以左栏是"今天三件事"，右栏是"你在哪"，没有第三个模块。</p>
+
+  <div class="frame">
+    <div class="fchrome"><i></i><i></i><i></i><span>1024 × 768</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条</span>
+      <div class="appbar">
+        <span class="brand">系统思维 · 工作台</span>
+        <span class="spacer"></span>
+        <span class="chip">连续 <b>12</b> 天</span>
+        <span class="chip ok"><span class="mk">1</span>已掌握 5 / 24</span>
+        <button class="btn txt"><span class="mk">2</span>设置</button>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区</span>
+      <div class="body">
+        <div class="cols">
+          <div class="panel">
+            <p class="ptitle">今天 3 件事 <span class="sub">约 18 分钟 · 系统按错因生成</span></p>
+            <div class="task">
+              <div class="tx"><div class="tt">诊断 · M1 存量与流量</div><div class="td">12 题 · 还没做过</div></div>
+              <button class="btn p"><span class="mk">3</span>开始</button>
+            </div>
+            <div class="task">
+              <div class="tx"><div class="tt">练习 · M2 回路</div><div class="td">第 3 阶 · 上次卡在 L2</div></div>
+              <button class="btn p"><span class="mk">4</span>继续</button>
+            </div>
+            <div class="task">
+              <div class="tx"><div class="tt">错题重做</div><div class="td">7 道 · 其中 3 道过期</div></div>
+              <button class="btn g"><span class="mk">5</span>去重做</button>
+            </div>
+            <p style="font-size:11px;color:#A39C90;margin:10px 0 0;line-height:1.6;">任务不可自选。你选的任务通常是"最容易的"，而最容易的往往是你已经会的。</p>
+          </div>
+
+          <div class="panel tint">
+            <p class="ptitle">课程地图</p>
+            <div class="ccard">
+              <div><div class="cn">M0 系统眼</div><div class="cd">已掌握 6 / 6</div></div>
+              <span class="prog"><span class="mk">6</span>复习</span>
+            </div>
+            <div class="ccard">
+              <div><div class="cn">M1 浴缸</div><div class="cd">学习中 2 / 6 · 待复测 1</div></div>
+              <span class="prog"><span class="mk">7</span>进入</span>
+            </div>
+            <div class="ccard lock">
+              <div><div class="cn">M2 回路</div><div class="cd">需先完成 M1</div></div>
+              <span class="prog">锁定</span>
+            </div>
+            <div class="ccard lock">
+              <div><div class="cn">M3 冰山</div><div class="cd">需先完成 M2</div></div>
+              <span class="prog">锁定</span>
+            </div>
+            <p style="font-size:11px;color:#A39C90;margin:6px 0 0;line-height:1.6;">锁定卡不可点击，且必须写明原因，否则用户会反复戳。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">C · 操作条</span>
+      <div class="actionbar">
+        <button class="btn g"><span class="mk">8</span>错题本 (7)</button>
+        <span class="spacer"></span>
+        <button class="btn p lg"><span class="mk">9</span>继续上次：F-01 第 4 阶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>首页按键</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:20%">按钮</th><th style="width:10%">区</th><th style="width:9%">尺寸</th><th style="width:27%">作用</th><th>出现 / 禁用条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>掌握度 5/24</td><td>A</td><td>30px 胶囊</td><td>点开掌握度面板（第 6 屏）</td><td>常驻；数字为 0 时显示"尚未开始"</td></tr>
+        <tr><td>2</td><td>设置</td><td>A</td><td>文字</td><td>音量、字号、数据导出</td><td>常驻</td></tr>
+        <tr><td>3</td><td>任务 · 开始</td><td>B</td><td>38px</td><td>进入该任务的诊断</td><td>仅当任务未开始；完成后整行替换为"已完成 · 复习"</td></tr>
+        <tr><td>4</td><td>任务 · 继续</td><td>B</td><td>38px</td><td>跳到上次中断的位置</td><td>有中断记录才出现，否则同 3</td></tr>
+        <tr><td>5</td><td>任务 · 去重做</td><td>B</td><td>38px（次要样式）</td><td>进入错题重做</td><td>错题为 0 时整行隐藏</td></tr>
+        <tr><td>6</td><td>课程卡 · 复习</td><td>B</td><td>整卡可点</td><td>进入该模块的复习清单</td><td>该模块 6/6 已掌握</td></tr>
+        <tr><td>7</td><td>课程卡 · 进入</td><td>B</td><td>整卡可点</td><td>进入模块内 atoms 列表</td><td>前置模块已完成；否则卡片虚线锁定且不可点</td></tr>
+        <tr><td>8</td><td>错题本</td><td>C 左</td><td>38px 次要</td><td>打开错题列表</td><td>常驻；数量为 0 时置灰</td></tr>
+        <tr><td>9</td><td>继续上次</td><td>C 右</td><td>46px 主</td><td>一步回到中断的那道题</td><td>有中断记录；否则换成"开始今日诊断"</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 2 讲解 ===== -->
+<section id="learn">
+  <div class="sec-head"><span class="sec-num">02</span><h2>讲解页 · 概念与演示</h2></div>
+  <p class="lede">讲解不是一门独立的"课"，而是<strong>每个 atom 的第一屏</strong>：只在第一次进入该 atom 时出现，约 90 秒，只有三样东西——一句原理、一个能拖的演示、一处原书出处。其余正文一律不放，放了就退化成电子书。</p>
+
+  <div class="frame">
+    <div class="fchrome"><i></i><i></i><i></i><span>1024 × 768</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条</span>
+      <div class="appbar">
+        <button class="btn txt"><span class="mk">1</span>返回</button>
+        <span class="chip">F-01 存量与流量 · <b>首次进入</b></span>
+        <span class="spacer"></span>
+        <button class="btn txt"><span class="mk">2</span>跳过，直接做题</button>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区（可滚动）</span>
+      <div class="body">
+        <div class="meta">
+          <span class="tag">约 90 秒</span>
+          <span class="tag">1 个演示</span>
+          <span class="tag">2 处出处</span>
+          <span class="tag">不计入掌握</span>
+        </div>
+
+        <p class="axiom">存量是浴缸里的水，流量是水龙头和下水口。<em>你只能拧阀门，水位只会慢慢跟上。</em></p>
+
+        <div class="demo">
+          <div class="demo-box">
+            <svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="浴缸：存量与两个流量">
+              <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#2F6F62"/></marker></defs>
+              <rect x="26" y="50" width="132" height="120" rx="11" fill="#fff" stroke="#2F6F62" stroke-width="2"/>
+              <rect x="30" y="96" width="124" height="70" rx="6" fill="#CFE3D8"/>
+              <path d="M34,96 q11,-5 22,0 t22,0 t22,0 t22,0 t22,0" fill="none" stroke="#2F6F62" stroke-width="1.5" opacity=".55"/>
+              <g stroke="#2F6F62" stroke-width="2" fill="none">
+                <path d="M88,12 L88,46" marker-end="url(#ar1)"/>
+                <path d="M88,174 L88,202" marker-end="url(#ar1)"/>
+              </g>
+              <g font-family="-apple-system,'PingFang SC',sans-serif">
+                <text x="96" y="26" font-size="12" fill="#2F6F62" font-weight="700">进水 50</text>
+                <text x="98" y="198" font-size="12" fill="#B08127" font-weight="700">出水 30</text>
+                <text x="92" y="136" font-size="14" fill="#16211E" font-weight="700">存量 600</text>
+                <text x="92" y="153" font-size="10.5" fill="#3D4844">件</text>
+              </g>
+            </svg>
+          </div>
+          <div class="demo-box">
+            <svg viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="水位随时间的三条路径">
+              <g stroke="#DCD7CD" stroke-width="1.4">
+                <path d="M44,160 L302,160"/><path d="M44,160 L44,28"/>
+              </g>
+              <g stroke="#CFC9BE" stroke-width="1.4" stroke-dasharray="4 4">
+                <path d="M44,120 L296,120"/>
+                <path d="M44,120 L296,152"/>
+              </g>
+              <path d="M44,120 L296,46" stroke="#2F6F62" stroke-width="2.6" fill="none"/>
+              <circle cx="44" cy="120" r="4" fill="#16211E"/>
+              <circle cx="214" cy="73" r="4" fill="#2F6F62"/>
+              <g font-family="-apple-system,'PingFang SC',sans-serif">
+                <text x="300" y="116" font-size="11" fill="#8C8478" text-anchor="end">进水 = 出水</text>
+                <text x="300" y="148" font-size="11" fill="#8C8478" text-anchor="end">进水 &lt; 出水</text>
+                <text x="299" y="36" font-size="11.5" fill="#2F6F62" font-weight="700" text-anchor="end">进水 &gt; 出水</text>
+                <text x="34" y="124" font-size="10.5" fill="#3D4844" text-anchor="end">600</text>
+                <text x="220" y="94" font-size="10.5" fill="#2F6F62">今天</text>
+                <text x="302" y="176" font-size="10.5" fill="#A39C90" text-anchor="end">时间 →</text>
+                <text x="44" y="22" font-size="10.5" fill="#A39C90">存量</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ctl">
+          <div class="slider">
+            <div class="sl-top"><span class="mk">3</span>进水<b>50</b>件/天<span class="spacer"></span><span>拖动</span></div>
+            <div class="track"><div class="fill" style="width:62%"></div><i class="knob" style="left:62%"></i></div>
+          </div>
+          <div class="slider">
+            <div class="sl-top"><span class="mk">4</span>出水<b>30</b>件/天<span class="spacer"></span><span>拖动</span></div>
+            <div class="track"><div class="fill" style="width:38%"></div><i class="knob" style="left:38%"></i></div>
+          </div>
+        </div>
+
+        <div class="scenes">
+          <span class="glabel"><span class="mk">5</span></span>
+          <div class="scene">进水 = 出水</div>
+          <div class="scene on">进水 &gt; 出水</div>
+          <div class="scene">进水 &lt; 出水</div>
+        </div>
+
+        <div class="mis"><b>常见误解</b>　"把库存从 4800 改成 3000"——存量不能直接改，只能靠两个流量一点点抽干。凡是嘴上说"降库存"、手上没动进出的，都在改一个不存在的旋钮。</div>
+
+        <p class="src">出处　<u>《系统之美》第 1 章「系统之基础」· 浴缸与洗澡水</u>　<u>《如何系统思考》第 2 章 · 系统三要件</u>　（点按展开原文段落，只给这两段，不给整章）</p>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">C · 操作条</span>
+      <div class="actionbar">
+        <span class="hint" style="margin-left:0;text-align:left;">讲解不产生任何完成标记<br>做对题才算</span>
+        <span class="spacer"></span>
+        <button class="btn p lg"><span class="mk">6</span>试一试：3 道题</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="cap"><b>三处刻意的设计：</b>①"跳过"放在 A 区、文字级——不鼓励、但允许，成年人被强制看 58 遍讲解会直接卸载；②滑块拖动时右边曲线实时改，<b>不写字解释"净流量决定斜率"</b>，让学生自己把阀门拧到相等、看曲线趴平；③出处只给段落级，不给整章链接——给了整章，这一步就变成了"跳出去读书"，回不来了。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>讲解屏按键（6 个，其中 2 个是控件而非按钮）</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:18%">元素</th><th style="width:9%">区</th><th style="width:9%">尺寸</th><th style="width:26%">作用</th><th>出现 / 禁用条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>返回</td><td>A 左</td><td>文字</td><td>回 atom 列表；已看 30 秒以上算"看过"</td><td>常驻</td></tr>
+        <tr><td>2</td><td>跳过，直接做题</td><td>A 右</td><td>文字</td><td>直接进第 1 题</td><td>常驻；<strong>第二次进入该 atom 时该按钮消失</strong>（已看过就不必再跳）</td></tr>
+        <tr><td>3</td><td>进水滑块</td><td>B</td><td>轨道 5px / 钮 15px</td><td>改进水速率，曲线实时重绘</td><td>0—80；拖动时主按钮临时禁用，松手恢复</td></tr>
+        <tr><td>4</td><td>出水滑块</td><td>B</td><td>同上</td><td>改出水速率</td><td>同上；两值相等时曲线自动趴平并闪一下</td></tr>
+        <tr><td>5</td><td>场景三选</td><td>B</td><td>三等分胶囊</td><td>一键把两个滑块设成 &gt; / = / &lt; 三种关系</td><td>常驻；选中态墨绿。给不会拖的人留一条路</td></tr>
+        <tr><td>6</td><td>试一试：3 道题</td><td>C 右</td><td>46px 主</td><td>进入该 atom 的主簇第 1 题</td><td>常驻。<strong>按钮文字必须带题数</strong>，让"要看多久"可预期</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>讲解的三件套，素材从哪本书取</h3>
+  <div class="tbl-wrap">
+    <table>
+      <caption>同一个 atom 的讲解，按"原书擅长什么"分工，不按"哪本书更权威"分工</caption>
+      <thead><tr><th style="width:12%">模块</th><th style="width:26%">原理句取自</th><th style="width:30%">演示形态</th><th>原书出处（讲解页标注这段）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>M0</strong> 系统眼</td><td>邱 · 第 2 章 系统三要件</td><td>拆解一个物件：点要素 / 连接 / 功能</td><td>邱 2.1；梅多斯 第 1 章开篇的"系统结构"</td></tr>
+        <tr><td><strong>M1</strong> 浴缸</td><td>梅多斯 · 第 1 章</td><td><b>双滑块 + 实时曲线</b>（本屏）</td><td>梅多斯 第 1 章「浴缸与洗澡水」</td></tr>
+        <tr><td><strong>M2</strong> 回路</td><td>舍伍德 · 第 4 章</td><td>搭 3 条边，系统判奇偶给结论</td><td>舍伍德 4.5「只存在两种连接」、4.7「两种基本构造块」</td></tr>
+        <tr><td><strong>M3</strong> 冰山</td><td>邱 · 第 4 章 深入思考</td><td>四层可展开：事件 / 模式 / 结构 / 心智</td><td>邱 第 4 章「冰山模型」</td></tr>
+        <tr><td><strong>M4</strong> 延迟</td><td>梅多斯 · 第 2 章</td><td>同一组参数，只调延迟，看振荡出现</td><td>梅多斯 第 2 章「时间延迟」相关小节</td></tr>
+        <tr><td><strong>M5</strong> 基模</td><td>邱 · 第 7 章</td><td>10 张基模图，点节点出定义</td><td>邱 第 7 章；<b>同时标出舍伍德的反对意见</b></td></tr>
+        <tr><td><strong>M6</strong> 杠杆点</td><td>梅多斯 · 第 6 章</td><td>12 层排序，拖动一张卡看它属于第几层</td><td>梅多斯 第 6 章「系统的 12 大变革方式」</td></tr>
+        <tr><td><strong>M7</strong> 实战</td><td>舍伍德 · 案例章节</td><td>给情境，自己搭完整回路图</td><td>舍伍德 案例；梅多斯 第 2 章「系统大观园」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <p><span class="lbl">为什么这一屏可以有 6 个按钮，而答题屏只能有 2 个</span>按钮密度按<strong>访问频次</strong>分配，不按重要性分配。讲解屏每个 atom 只来一次（全课程约 58 次），多给几个控件不会被误触；答题屏每天几十次，那里多一个按钮就多一条绕过路径。同一个原则在两张屏上表现为相反的结论，是因为约束不同。</p>
+  </div>
+
+  <div class="note warn">
+    <p><span class="lbl">讲解页最大的风险：变成电子书</span>判断标准很硬——<strong>去掉演示，这一页还剩多少字？</strong>如果剩 300 字以上，它就是一页电子书，学生会划过去。所以正文上限 120 字（含原理句和误解条），其余全部藏进"出处"折叠。另一个信号：如果讲解页的停留时间中位数超过 3 分钟，说明文字太多，不是学生认真。</p>
+  </div>
+  <h3>三种"点不动"必须长得不一样</h3>
+  <p>首页最容易做坏的地方在这里。三种不可用的<strong>原因完全不同</strong>，如果统统做成"灰掉"，用户会以为是同一个问题反复戳，戳不动就关掉。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>不可用的原因不同，长得必须不同</caption>
+      <thead><tr><th style="width:18%">状态</th><th style="width:24%">外观</th><th style="width:26%">卡片上写什么</th><th>点下去发生什么</th></tr></thead>
+      <tbody>
+        <tr><td><strong>前置未完成</strong></td><td>虚线框 + 米灰底，整卡不可点</td><td>"需先完成 M1（还差 4 个考点）"</td><td>卡片轻抖 0.3 秒 + B 区底部浮出原因条，写明缺什么、差几项</td></tr>
+        <tr><td><strong>内容未开放</strong></td><td>点线框 + 透明底，更淡</td><td>"内容还在做，先做前面的"</td><td>同上，但文案必须说清<strong>这不是你的问题</strong></td></tr>
+        <tr><td><strong>已掌握（可复习）</strong></td><td>浅绿底 + 右上"复习"</td><td>"已掌握 6 / 6"</td><td>进复习清单；卡片上写明<strong>复习不计入掌握</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <p><span class="lbl">前置锁定和内容未开放必须分开</span>前者用户能努力解决，后者不能。混在一起，用户会以为"我学得不够所以打不开"，然后花时间去试不存在的方法。M4—M7 目前题库里还没有题，首页应显示为"内容未开放"，<strong>不假装它存在</strong>。</p>
+    <p><span class="lbl">锁定卡点击用浮条，不用弹窗</span>弹窗要遮整屏、要点确定才能继续，代价太大，而这条信息只需要被看一眼。浮条 4 秒自动消失，也能手动关。</p>
+  </div>
+
+</section>
+
+<!-- ===== 4 ===== -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">03</span><h2>答题页 · 正常态</h2></div>
+  <p class="lede">这是唯一的高频界面。设计目标是<strong>让所有注意力停在题干和图之间</strong>，因此 B 区右侧不放任何即时反馈，进度信息全部推到 D 栏或 A 区。</p>
+
+  <div class="frame">
+    <div class="fchrome"><i></i><i></i><i></i><span>1024 × 768</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条</span>
+      <div class="appbar">
+        <button class="btn txt"><span class="mk">1</span>返回</button>
+        <span class="chip">第 <b>1</b> / 6 题</span>
+        <span class="spacer"></span>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="btn g"><span class="mk">2</span>提示</button>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区（可滚动）</span>
+      <div class="body">
+        <div class="meta">
+          <span class="tag">F-01 存量与流量</span>
+          <span class="tag">第 0 阶 · 识别</span>
+          <span class="tag">图形题</span>
+        </div>
+        <p class="stem">下图是一个仓库的水管图。四个框里，哪个框里装的是"存量"？</p>
+
+        <div class="figure">
+          <svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="仓库水管图">
+            <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#6B7671"/></marker></defs>
+            <g stroke="#6B7671" stroke-width="1.8" fill="none">
+              <path d="M60,30 L60,60" marker-end="url(#p1)"/>
+              <path d="M60,126 L60,158" marker-end="url(#p1)"/>
+            </g>
+            <rect x="14" y="60" width="92" height="66" rx="8" fill="#EAF2EF" stroke="#2F6F62" stroke-width="1.8"/>
+            <text x="60" y="98" font-size="13" fill="#16211E" text-anchor="middle" font-family="-apple-system,'PingFang SC',sans-serif">仓库</text>
+            <g font-size="12.5" fill="#3D4844" font-family="-apple-system,'PingFang SC',sans-serif">
+              <text x="76" y="22">入库　1200 件/周</text>
+              <text x="76" y="176">出库　900 件/周</text>
+              <text x="120" y="98" font-weight="700" fill="#B4483A">当前 4800 件</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="opt sel"><span class="k">C</span><span>1200 与 900 两个速率</span></div>
+        <div class="opt"><span class="k">A</span><span>4800 件</span></div>
+        <div class="opt"><span class="k">B</span><span>1200 件/周</span></div>
+        <div class="opt"><span class="k">D</span><span>三个都是，只是时间尺度不同</span></div>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">C · 操作条</span>
+      <div class="actionbar">
+        <button class="btn txt"><span class="mk">3</span>标记不懂</button>
+        <span class="spacer"></span>
+        <span class="hint">已选 C<br>可直接提交</span>
+        <button class="btn p lg"><span class="mk">4</span>提交答案</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="cap"><b>注意三处细节：</b>选项顺序被固定打乱（A/B/C/D 的位置全站随机，防位置记忆）；"提交答案"在未选时是灰的，且灰态不显示倒计时之类的诱导；"标记不懂"是文字按钮，不是并列的次要按钮——它不允许和提交竞争注意力。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>答题页 · 正常态按键</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:18%">按钮</th><th style="width:9%">区</th><th style="width:9%">尺寸</th><th style="width:26%">作用</th><th>出现 / 禁用条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>返回</td><td>A 左</td><td>文字</td><td>回首页；中断点自动记录</td><td>常驻。若已作答未提交，弹一次确认</td></tr>
+        <tr><td>2</td><td>提示</td><td>A 右</td><td>38px 次要</td><td>给一句方向，不给答案</td><td>每 atom 限用 1 次；<strong>用了提示，本题不计入掌握判定</strong>，题干下方出现琥珀条</td></tr>
+        <tr><td>3</td><td>标记不懂</td><td>C 左</td><td>文字</td><td>跳过但计入掌握：该 atom 标记为"需重学"</td><td>常驻，不做成醒目按钮，避免变成跳过键</td></tr>
+        <tr><td>4</td><td>提交答案</td><td>C 右</td><td>46px 主</td><td>提交并立即判定</td><td>未选择时禁用（灰）；多选/填空类需满足最少字符</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 3 ===== -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">04</span><h2>答题页 · 答错诊断态</h2></div>
+  <p class="lede">答错这一屏是整台机器的心脏。<strong>操作条在这里换掉主按钮</strong>：不是"下一题"，而是"换个问法"。这一处换位，决定了产品是教人还是筛人。</p>
+
+  <div class="frame">
+    <div class="fchrome"><i></i><i></i><i></i><span>1024 × 768</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条</span>
+      <div class="appbar">
+        <button class="btn txt"><span class="mk">1</span>返回</button>
+        <span class="chip">第 <b>1</b> / 6 题</span>
+        <span class="spacer"></span>
+        <div class="dots"><i class="err"></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="chip">本题未通过</span>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区（滚动到诊断卡）</span>
+      <div class="body">
+        <p class="stem">下图是一个仓库的水管图。四个框里，哪个框里装的是"存量"？</p>
+
+        <div class="opt wrong lock"><span class="k">C</span><span>1200 与 900 两个速率</span></div>
+        <div class="opt right"><span class="k">A</span><span>4800 件</span></div>
+        <div class="opt lock"><span class="k">B</span><span>1200 件/周</span></div>
+        <div class="opt lock"><span class="k">D</span><span>三个都是，只是时间尺度不同</span></div>
+
+        <div class="diag">
+          <div class="dh">你错在这　<span style="font-weight:400;color:var(--ink-3);font-size:11.5px;">E1 术语混淆</span></div>
+          <ol>
+            <li><b>你把"两个速率"当成了系统的核心量。</b>判据只有一个：看单位末尾有没有时间分母，与数字大小无关。</li>
+            <li>"1200 比 4800 更像一个可管理的指标"——这个直觉把你带偏了。<strong>可管理</strong>不等于<strong>是存量</strong>。</li>
+          </ol>
+          <div class="fix"><b>一句话正解　</b>存量是"某一刻的量"，流量是"单位时间的量"。4800 件没有分母，所以它是存量。</div>
+          <div class="probe">追问（先别急着答）：如果入库关掉、出库不变，4800 这个数会怎么走？</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">C · 操作条（主按钮已替换）</span>
+      <div class="actionbar">
+        <button class="btn txt"><span class="mk">2</span>回看原图</button>
+        <span class="spacer"></span>
+        <span class="hint">同一考点会换一种问法<br>答对才算过</span>
+        <button class="btn p lg"><span class="mk">3</span>换个问法再来</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <p><span class="lbl">这一屏改了什么</span>正常态的"提交答案"消失，"下一题"从未存在过。<strong>答案区锁定为只读</strong>（灰态），正确项用绿框标出，你选的那项用红框标出——但两者都不再加动效，避免把注意力引到"对错"而不是"为什么错"。</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>答错诊断态按键</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:18%">按钮</th><th style="width:9%">区</th><th style="width:9%">尺寸</th><th style="width:26%">作用</th><th>出现 / 禁用条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>返回</td><td>A 左</td><td>文字</td><td>回首页。本题记为"未通过"，不回滚</td><td>常驻</td></tr>
+        <tr><td>2</td><td>回看原图</td><td>C 左</td><td>文字</td><td>把 B 区滚回图区，不收起诊断卡</td><td>仅当题干带图时出现；纯文字题隐藏，此时左位留空</td></tr>
+        <tr><td>3</td><td>换个问法再来</td><td>C 右</td><td>46px 主</td><td>抽同一 atom、同阶、不同表征的备用题</td><td><strong>唯一前进路径</strong>。答错后"下一题"永久隐藏，直到本考点通过</td></tr>
+        <tr><td>—</td><td>下一题 / 跳过</td><td>—</td><td>—</td><td><strong>不存在</strong></td><td>任何状态都不出现。这是硬约束，不是设计偏好</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 5 ===== -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">05</span><h2>换问法重考 · 手机断点</h2></div>
+  <p class="lede">同一道"换表征"的题，在手机上是这样：D 栏折叠、选项改单列、操作条贴底且只剩一个全宽按钮。顺带演示填空类题（不是所有题都是四选一）。</p>
+
+  <div class="frame mobile">
+    <div class="fchrome"><i></i><i></i><i></i><span>390 × 844</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条（压缩）</span>
+      <div class="appbar" style="height:46px;padding:0 12px;">
+        <button class="btn txt"><span class="mk">1</span>返回</button>
+        <span class="spacer"></span>
+        <div class="dots"><i class="err"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <button class="btn txt"><span class="mk">2</span>信息</button>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区</span>
+      <div class="banner"><span class="mk">3</span>同一考点 · 换一种问法（第 2 次）</div>
+      <div class="body" style="padding:14px;">
+        <div class="meta">
+          <span class="tag">F-01 存量与流量</span>
+          <span class="tag">第 1 阶 · 还原</span>
+          <span class="tag">文字题</span>
+        </div>
+        <p class="stem" style="font-size:14px;">一家奶茶店：上周卖出 1200 杯；仓库现在还剩 3000 个杯子；供应商每周一送 5000 个。<br>请把这三句话拆成存量、流入、流出。</p>
+
+        <div class="field"><div class="fl">存量</div><div class="fv">点这里填写</div></div>
+        <div class="field"><div class="fl">流入</div><div class="fv">点这里填写</div></div>
+        <div class="field"><div class="fl">流出</div><div class="fv">点这里填写</div></div>
+
+        <p style="font-size:11px;color:#A39C90;margin:8px 0 0;line-height:1.6;">三空全填才能提交。判分按"标签匹配"，不要求措辞一致。</p>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">C · 操作条（全宽）</span>
+      <div class="actionbar" style="height:74px;padding:0 14px;">
+        <button class="btn p lg full"><span class="mk">4</span>提交</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>窄屏（&lt;900px）的三处变化</caption>
+      <thead><tr><th style="width:22%">元素</th><th style="width:30%">≥900px</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr><td>D 信息栏</td><td>右侧 240px 常驻</td><td>折叠为 A 区"信息"文字按钮（编号 2），点开为底部抽屉</td></tr>
+        <tr><td>操作条</td><td>左次右主，两个按钮位</td><td>只保留主按钮，全宽、高 48px；次要动作降级进"信息"抽屉</td></tr>
+        <tr><td>选项</td><td>单列，最小高 50px</td><td>单列，最小高 56px，间距 10px（手指目标 ≥44px）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>手机屏按键</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:18%">元素</th><th style="width:10%">区</th><th style="width:11%">尺寸</th><th style="width:24%">作用</th><th>条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>返回</td><td>A 左</td><td>文字</td><td>退出，记录断点</td><td>常驻</td></tr>
+        <tr><td>2</td><td>信息</td><td>A 右</td><td>文字</td><td>底部抽屉：本题位置、本关要求、<strong>标记不懂</strong></td><td>仅窄屏出现（≥900px 时由 D 栏承担）</td></tr>
+        <tr><td>3</td><td>换问法提示条</td><td>B 顶</td><td>不可点</td><td>说明"这是同一考点的第二种问法"，并显示第几次</td><td>只在本考点已失败或已通过一次后出现；首次作答不显示</td></tr>
+        <tr><td>4</td><td>提交</td><td>C 全宽</td><td>48px 主</td><td>提交并按空逐项判分</td><td>三空全填才可用；缺项时按钮灰且提示缺哪一空</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <p><span class="lbl">为什么手机上没有"标记不懂"</span>不是删了，是移进"信息"抽屉。窄屏放两个按钮必然挤压点击区，而误触"标记不懂"会污染掌握数据。宁可多一步，不可误触。</p>
+  </div>
+</section>
+
+<!-- ===== 6 ===== -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">06</span><h2>章末测验与掌握度</h2></div>
+  <p class="lede">两块屏解决两个问题：<strong>能不能进下一章</strong>，以及<strong>我到底会什么</strong>。左边是按规则卡人的门，右边是给人看的地图。</p>
+
+  <div class="frame">
+    <div class="fchrome"><i></i><i></i><i></i><span>1024 × 768</span></div>
+
+    <div class="zone">
+      <span class="zl">A · 状态条</span>
+      <div class="appbar">
+        <button class="btn txt"><span class="mk">1</span>退出</button>
+        <span class="spacer"></span>
+        <span class="chip">M1 章末测验</span>
+        <span class="chip">8 题 · 约 12 分钟</span>
+      </div>
+    </div>
+
+    <div class="zone">
+      <span class="zl">B · 主内容区</span>
+      <div class="body">
+        <div class="cols">
+          <div class="panel">
+            <p class="ptitle">测验规则 <span class="sub">进 M2 的唯一路径</span></p>
+            <div class="task"><div class="tx"><div class="tt">8 道题：本章 5 + 前置章 2 + 综合 1</div><div class="td">前置章的 2 题是防遗忘，不是复习</div></div></div>
+            <div class="task"><div class="tx"><div class="tt" style="color:var(--warn);">2 道必对题（第 3、7 题）</div><div class="td">错一题即不通过，不看总分</div></div></div>
+            <div class="task"><div class="tx"><div class="tt">其余 6 题需 80%</div><div class="td">允许一处手误，不允许系统性缺失</div></div></div>
+            <div class="task"><div class="tx"><div class="tt">不通过：不重考整卷</div><div class="td">回对应考点换问法重练，24 小时后再测</div></div></div>
+            <button class="btn p lg full" style="margin-top:12px;"><span class="mk">2</span>开始测验</button>
+          </div>
+
+          <div class="panel tint">
+            <p class="ptitle">掌握度 <span class="sub">24 个考点 · 点开看详情</span></p>
+            <div class="grid24">
+              <div class="cell a">S1</div><div class="cell a">S2</div><div class="cell a">S3</div><div class="cell a">S4</div><div class="cell b">S5</div><div class="cell a">S6</div>
+              <div class="cell a">F1</div><div class="cell a">F2</div><div class="cell c">F3</div><div class="cell">F4</div><div class="cell">F5</div><div class="cell">F6</div>
+              <div class="cell">L1</div><div class="cell">L2</div><div class="cell">L3</div><div class="cell">L4</div><div class="cell">L5</div><div class="cell">L6</div>
+              <div class="cell">I1</div><div class="cell">I2</div><div class="cell">I3</div><div class="cell">I4</div><div class="cell">I5</div><div class="cell">I6</div>
+            </div>
+            <div class="legend">
+              <span><b style="background:#CFE3D8;"></b>已掌握 5</span>
+              <span><b style="background:#F3E2C4;"></b>待复测 1</span>
+              <span><b style="background:#EAF2EF;border:1px dashed #9BC2B7;"></b>学习中 1</span>
+              <span><b style="background:#EFEBE3;"></b>未开始 17</span>
+            </div>
+            <p style="font-size:11px;color:#A39C90;margin:10px 0 0;line-height:1.6;">"已掌握"必须同时满足：两种题型答对、24 小时后复测通过、无术语类错因残留。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>第 6 屏按键</caption>
+      <thead><tr><th style="width:6%">#</th><th style="width:20%">按钮</th><th style="width:9%">区</th><th style="width:9%">尺寸</th><th style="width:26%">作用</th><th>出现 / 禁用条件</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>退出</td><td>A 左</td><td>文字</td><td>离开测验；已答题目保留</td><td>测验未开始时文案为"返回"</td></tr>
+        <tr><td>2</td><td>开始测验</td><td>B 主</td><td>46px 主</td><td>进入第 1 题</td><td>本章 practice 全部通过才可点；否则禁用并显示缺哪几个考点</td></tr>
+        <tr><td>3</td><td>掌握度格子</td><td>B 右</td><td>整格可点</td><td>点开该考点：错因标签、历史作答、下次复测时间</td><td>常驻；不可直接跳题，只能查看</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 7 ===== -->
+<section id="keys">
+  <div class="sec-head"><span class="sec-num">07</span><h2>按键总表</h2></div>
+  <p class="lede">把六屏的按钮合起来数一遍：<strong>18 个</strong>。其中 5 个只活在讲解页，答题屏上始终只有 2 个——按钮密度按<strong>访问频次</strong>分配，不按页面重要性分配。真正能改变学习结果的只有 4 个实心主按钮，其余 14 个都是导航与控件。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>全站按钮清单（按出现频率排序）</caption>
+      <thead><tr><th style="width:5%">#</th><th style="width:16%">按钮</th><th style="width:14%">屏幕</th><th style="width:8%">区</th><th style="width:8%">高度</th><th style="width:10%">层级</th><th>功能一句话</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>提交答案 / 提交</strong></td><td>答题页</td><td>C 右</td><td>46</td><td>主</td><td>判定并进入反馈</td></tr>
+        <tr><td>2</td><td><strong>换个问法再来</strong></td><td>答错态</td><td>C 右</td><td>46</td><td>主</td><td>同考点换表征重考（唯一前进路径）</td></tr>
+        <tr><td>3</td><td><strong>继续上次</strong></td><td>首页</td><td>C 右</td><td>46</td><td>主</td><td>直接回到中断题</td></tr>
+        <tr><td>4</td><td><strong>试一试：3 道题</strong></td><td>讲解页</td><td>C 右</td><td>46</td><td>主</td><td>带着刚看过的演示进入主簇第 1 题</td></tr>
+        <tr><td>5</td><td><strong>开始测验</strong></td><td>章末</td><td>B 主</td><td>46</td><td>主</td><td>进入章节关卡</td></tr>
+        <tr><td>6</td><td>任务 · 开始/继续</td><td>首页</td><td>B</td><td>38</td><td>次</td><td>进入诊断或练习</td></tr>
+        <tr><td>7</td><td>提示</td><td>答题页</td><td>A 右</td><td>38</td><td>次</td><td>给方向不给答案，<strong>有代价</strong></td></tr>
+        <tr><td>8</td><td>错题本</td><td>首页</td><td>C 左</td><td>38</td><td>次</td><td>打开错题列表</td></tr>
+        <tr><td>9</td><td>返回</td><td>讲解/答题</td><td>A 左</td><td>文字</td><td>导航</td><td>退出并记录断点（讲解页记"看过"）</td></tr>
+        <tr><td>10</td><td>掌握度 5/24</td><td>首页/答题</td><td>A</td><td>30 胶囊</td><td>导航</td><td>打开掌握度面板</td></tr>
+        <tr><td>11</td><td>设置</td><td>首页</td><td>A 右</td><td>文字</td><td>导航</td><td>字号、音量、数据导出</td></tr>
+        <tr><td>12</td><td>信息（窄屏）</td><td>答题页</td><td>A 右</td><td>文字</td><td>导航</td><td>底部抽屉：本题位置＋标记不懂</td></tr>
+        <tr><td>13</td><td>标记不懂</td><td>答题页</td><td>C 左</td><td>文字</td><td>次</td><td>跳过但计入掌握（非无痕跳过）</td></tr>
+        <tr><td>14</td><td>回看原图</td><td>答错态</td><td>C 左</td><td>文字</td><td>次</td><td>滚回图区，不收起诊断</td></tr>
+        <tr><td>15</td><td>跳过，直接做题</td><td>讲解页</td><td>A 右</td><td>文字</td><td>次</td><td>不鼓励、但允许；二次进入后消失</td></tr>
+        <tr><td>16</td><td>进水滑块</td><td>讲解页</td><td>B</td><td>轨道 5 / 钮 15</td><td>控件</td><td>改速率，曲线实时重绘</td></tr>
+        <tr><td>17</td><td>出水滑块</td><td>讲解页</td><td>B</td><td>同上</td><td>控件</td><td>两值相等时曲线自动趴平</td></tr>
+        <tr><td>18</td><td>场景三选</td><td>讲解页</td><td>B</td><td>三等分胶囊</td><td>控件</td><td>一键设成 &gt; / = / &lt;，给不会拖的人留路</td></tr>
+        <tr style="background:var(--paper-2)"><td>—</td><td colspan="6"><strong>全站不存在的按钮：</strong>下一题 · 跳过 · 直接看答案 · 重新开始本关 · 换一道题 · 分享成绩 · 排行榜</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 8 ===== -->
+<section id="rules">
+  <div class="sec-head"><span class="sec-num">08</span><h2>八条交互规则</h2></div>
+  <p class="lede">前四条是产品性格，后四条是实现约束。写原型的时候发现一个问题：<strong>原规格里"每考点 6 题"和"答错换表征"是冲突的</strong>——6 题正好等于 6 个阶，每阶只有一道，换无可换。已在下文修正。</p>
+
+  <div class="rules">
+    <div class="rule">
+      <div class="rn">R1</div>
+      <h4>一屏一个主操作</h4>
+      <p>任何屏幕上实心主按钮不超过 1 个。需要并列的动作，另一个降级为描边或文字。首页的"继续上次"独占主位，任务卡的"开始"因此用次样式。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R2</div>
+      <h4>答错后没有"下一题"</h4>
+      <p>唯一前进路径是"换个问法再来"。这不是激励设计，是数据完整性要求：只要能跳过，掌握度就不再反映掌握。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R3</div>
+      <h4>提示有代价</h4>
+      <p>用过提示的题，判定结果不计入掌握。界面上不弹警告（弹了会劝退），而是在题干下方加一条琥珀色窄条，事后可在掌握度里看到。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R4</div>
+      <h4>换问法必须换表征</h4>
+      <p>只换数字、换情境不算换问法。要求：同 atom、同阶、表征不同（语言／图形／曲线／反例）。做不到就说明题库缺口。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R5</div>
+      <h4>每考点 8 题，不是 6 题</h4>
+      <p>6 题对上 6 阶，每阶只有一道——答错时"同阶换表征"无题可换。<strong>修正：6 道主簇 + 2 道同阶备用</strong>（挂在最容易错的 L1、L2 上）。P0 规模从 144 改为 192 题，约 26 小时。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R6</div>
+      <h4>触控尺寸下限</h4>
+      <p>主按钮 46／次按钮 38／选项 ≥50（窄屏 56）／选项间距 ≥10。文字按钮高度仍须 ≥38，只是视觉上没有底。手指目标不得小于 44。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R7</div>
+      <h4>只有 B 区滚动</h4>
+      <p>A、C 固定。C 条高度 66（窄屏 74），在任何内容长度下不变。这一条如果实现时破了，答题页立刻退化成网页，而不像工具。</p>
+    </div>
+    <div class="rule">
+      <div class="rn">R8</div>
+      <h4>锁定必须给原因</h4>
+      <p>不可点的卡片要写明"需先完成 M2"，而不是只把颜色变灰。灰而不解释，用户会连点十次。</p>
+    </div>
+  </div>
+
+  <h3>状态矩阵：同一个按钮的四种命运</h3>
+  <div class="tbl-wrap">
+    <table>
+      <caption>实现时按这张表写条件，不要按"觉得应该怎样"写</caption>
+      <thead><tr><th style="width:16%">按钮</th><th style="width:21%">可用</th><th style="width:21%">禁用（灰）</th><th style="width:21%">替换为</th><th>隐藏</th></tr></thead>
+      <tbody>
+        <tr><td>提交答案</td><td>已选且未提交</td><td>未选择</td><td>答错后 → "换个问法再来"</td><td>诊断卡展开时</td></tr>
+        <tr><td>提示</td><td>本 atom 未用过</td><td>已用过（显示已用）</td><td>—</td><td>L4 诊断题（提示等于泄题）</td></tr>
+        <tr><td>标记不懂</td><td>常驻</td><td>—</td><td>窄屏 → 信息抽屉内</td><td>—</td></tr>
+        <tr><td>继续上次</td><td>有中断记录</td><td>—</td><td>无记录 → "开始今日诊断"</td><td>无今日任务时</td></tr>
+        <tr><td>开始测验</td><td>本章 practice 全过</td><td>有考点未过（列缺项）</td><td>—</td><td>—</td></tr>
+        <tr><td>回看原图</td><td>题干含图</td><td>—</td><td>纯文字题 → 左位留空</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <p><span class="lbl">关于 R5 的连带修正</span>题库总量从 58 × 6 = 348 改为 58 × 8 = 464；P0 从 24 × 6 = 144 改为 24 × 8 = 192。上一份 P0 文件里的 18 道样题都是主簇，备用池仍为空——这是下一个要补的缺口，不影响原型。</p>
+  </div>
+</section>
+
+<div class="foot">
+  <p><strong>原型范围</strong>　中保真，静态。六个屏幕覆盖 P0 主链路：首页 → 讲解（每 atom 首屏一次）→ 答题 → 答错诊断 → 换问法 → 章末测验/掌握度。M4—M7 与家长端不在本图范围。</p>
+  <p><strong>尺寸口径</strong>　所有高度为触控区高度（含内边距），非字号。窄屏指 &lt;900px，基准机型 390×844。平板基准 1024×768 横屏。</p>
+  <p><strong>与规格文件的关系</strong>　考点、题阶、表征、错因标签沿用《系统思维P0知识点与样题》。本图新增两处修正：R5（每考点 8 题）与"答错后无下一题"的硬约束。</p>
+</div>
+
+</div>
+</body>
+</html>

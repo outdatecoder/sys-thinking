@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统思维学习工作台 · M0 切片</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --paper:#F7F5F0; --card:#FCFBF9; --white:#fff;
+  --ink:#3D4844; --ink2:#6B7671; --ink3:#8C938E;
+  --line:#E3DED4; --line2:#DCD7CD;
+  --green:#2F6F62; --ok:#2F7A4F; --bad:#B4483A; --amber:#B08127;
+  --lock:#EFEBE3;
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--paper); color:var(--ink);
+  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+b,strong{font-weight:600}
+
+.app{height:100dvh;display:flex;flex-direction:column;background:var(--card);max-width:1180px;margin:0 auto;
+  border-left:1px solid var(--line);border-right:1px solid var(--line)}
+
+/* ---------- A 状态条 ---------- */
+.zA{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  border-bottom:1px solid var(--line);background:var(--card)}
+.zA .back{width:40px;height:40px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--green);font-size:18px;flex:0 0 40px}
+.zA .back:hover{background:#EAF2EF}
+.zA .tt{min-width:0}
+.zA .t1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zA .t2{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zA .rt{margin-left:auto;display:flex;align-items:center;gap:10px}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line2);display:block}
+.dots i.done{background:var(--ok)}
+.dots i.swap{background:var(--green);opacity:.45}
+.dots i.fail{background:var(--amber)}
+.dots i.cur{background:var(--ink);transform:scale(1.35)}
+.mini{height:34px;padding:0 11px;border:1px solid var(--line2);border-radius:17px;font-size:12px;color:var(--ink2);background:#fff}
+.mini:hover{border-color:var(--green);color:var(--green)}
+.mini.on{background:#EAF2EF;border-color:#B9CEC7;color:var(--green)}
+
+/* ---------- B / D ---------- */
+.zbody{flex:1;display:flex;min-height:0}
+.zB{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:20px 22px 26px}
+.zB::-webkit-scrollbar{width:8px}
+.zB::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+.zD{flex:0 0 250px;width:250px;border-left:1px solid var(--line);padding:20px 16px;overflow-y:auto;background:#FAF8F4}
+.zD h4{font-size:11.5px;letter-spacing:.1em;color:var(--ink3);font-weight:600;margin:0 0 8px}
+.zD .dz{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.zD .dz:last-child{border-bottom:0;margin-bottom:0}
+.zD p{font-size:12.5px;color:var(--ink2);line-height:1.7}
+.zD .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:var(--ink2)}
+.zD .kv b{color:var(--ink);font-weight:600}
+@media(max-width:999px){.zD{display:none}}
+
+/* ---------- C 操作条 ---------- */
+.zC{height:74px;flex:0 0 74px;display:flex;align-items:center;gap:10px;padding:0 16px;
+  border-top:1px solid var(--line);background:var(--card)}
+.zC .grow{flex:1;min-width:0}
+.zC .hint{font-size:12.5px;color:var(--ink3);line-height:1.45}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;font-size:15px;font-weight:500;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  border:1px solid transparent;transition:background .12s,border-color .12s}
+.btn.p{background:var(--green);color:#fff}
+.btn.p:hover{background:#28604F}
+.btn.p[disabled]{background:#C9D4D0;cursor:default;color:#F4F7F5}
+.btn.g{background:#fff;border-color:var(--line2);color:var(--ink)}
+.btn.g:hover{border-color:var(--green);color:var(--green)}
+.btn.w{background:#fff;border-color:var(--green);color:var(--green)}
+.btn.w:hover{background:#EAF2EF}
+.btn.gh{background:transparent;color:var(--ink2);border-color:transparent;padding:0 12px}
+.btn.gh:hover{background:var(--lock);color:var(--ink)}
+.btn .n{font-size:12px;opacity:.72}
+
+/* ---------- 首页 ---------- */
+.hero{padding:2px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.hmod{font-size:11.5px;letter-spacing:.12em;color:var(--green);font-weight:600}
+.hero h1{font-size:23px;line-height:1.32;margin:6px 0 6px;letter-spacing:-.01em}
+.hero .sub{font-size:13.5px;color:var(--ink2);line-height:1.7;max-width:52em}
+.hbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:12px 0 7px}
+.hbar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .3s}
+.hnote{font-size:12.5px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap}
+.hnote b{color:var(--ink);font-weight:600}
+
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+@media(max-width:900px){.grid6{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.grid6{grid-template-columns:1fr}}
+.acard{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:12px 13px;min-height:100px;display:flex;flex-direction:column;gap:5px;
+  transition:border-color .12s,box-shadow .12s;position:relative}
+.acard:hover{border-color:#B9CEC7;box-shadow:0 3px 14px rgba(61,72,68,.07)}
+.acard .arow{display:flex;align-items:center;gap:8px}
+.acard .aid{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--ink3)}
+.acard .astate{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink3)}
+.acard .aname{font-size:16px;font-weight:600;line-height:1.35}
+.acard .aclaim{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.acard .afoot{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);padding-top:4px}
+.acard .afoot .go{margin-left:auto;color:var(--green);font-weight:500}
+.acard.st-ok{background:#FBFDFC;border-color:#CFE3D8}
+.acard.st-ok .astate{border-color:#CFE3D8;background:#EAF2EF;color:var(--ok)}
+.acard.st-swap .astate{border-color:#B9CEC7;color:var(--green)}
+.acard.st-again{background:#FDFAF3;border-color:#E8DCC2}
+.acard.st-again .astate{border-color:#E8DCC2;background:#FBF3E2;color:var(--amber)}
+.acard.st-doing{border-color:#B9CEC7}
+.acard.st-doing .astate{border-color:#B9CEC7;color:var(--green)}
+
+/* ---------- teach ---------- */
+.tnav{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:12.5px;color:var(--ink3)}
+.tnav .sp{flex:1}
+.hero2 h1{font-size:23px;line-height:1.35;margin:0 0 6px}
+.hero2 .claim{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:16px}
+.tblock{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 15px;margin-bottom:12px}
+.tb-h{font-size:11.5px;letter-spacing:.09em;color:var(--green);font-weight:600;margin-bottom:8px}
+.tblock p{font-size:14px;line-height:1.8;color:var(--ink)}
+.tblock p.why{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:13.2px;line-height:1.8;color:var(--ink2)}
+.tblock.demo{padding:14px 15px 10px;background:#FCFDFC;border-color:#CFE3D8}
+.demo .dnote{font-size:12.5px;color:var(--ink2);line-height:1.8;margin-top:13px;padding-top:10px;border-top:1px dashed var(--line)}
+.demo svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+.warnbox{background:#FDFAF3;border-color:#E8DCC2}
+.warnbox .tb-h{color:var(--amber)}
+.cite{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0;margin-bottom:12px}
+.cite summary{padding:11px 14px;font-size:13px;color:var(--ink2);cursor:pointer;list-style:none}
+.cite summary::-webkit-details-marker{display:none}
+.cite summary:before{content:"▸ ";color:var(--ink3)}
+.cite[open] summary:before{content:"▾ "}
+.cite p{padding:0 14px 13px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+
+/* 演示内部控件 */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{min-height:40px;padding:0 13px;font-size:13px;color:var(--ink2);border-right:1px solid var(--line2)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--green);color:#fff}
+.seg button:hover:not(.on){background:var(--lock)}
+.drow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.big small{font-size:12px;font-weight:400;color:var(--ink3);margin-left:4px}
+.slide{width:100%;accent-color:#2F6F62;height:34px}
+.tierout{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:2px 0 4px;min-height:20px}
+.tierout b{color:var(--ink3);font-weight:500;margin-right:5px}
+.tierout span+span{padding-left:14px;border-left:1px solid var(--line)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tiers button{min-height:52px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:12.5px;color:var(--ink2)}
+.tiers button.on{border-color:var(--green);background:#EAF2EF;color:var(--green);font-weight:600}
+.pick{display:flex;flex-direction:column;gap:7px}
+.pk{display:flex;align-items:baseline;gap:10px;width:100%;min-height:46px;padding:10px 12px;
+  border:1px solid var(--line2);border-radius:9px;background:#fff;text-align:left}
+.pk:hover{border-color:var(--ink3)}
+.pk.on{border-color:var(--green);background:#F4F9F7;border-radius:9px 9px 0 0;border-bottom-color:transparent}
+.pk .pkn{font-size:13.5px;font-weight:600;color:var(--ink);flex:none}
+.pk .pks{font-size:12.5px;color:var(--ink3)}
+.pk .pka{margin-left:auto;font-size:11.5px;color:var(--ink3);flex:none}
+.pk.on .pka{color:var(--green)}
+.pkd{display:none}
+.pkd.open{display:block;padding:6px 12px 12px 12px;border:1px solid var(--green);border-top:0;
+  border-radius:0 0 9px 9px;background:#F4F9F7;margin-top:-8px}
+.pkd svg{display:block;width:100%;max-width:300px;height:auto;margin:8px 0 6px}
+.pkx{font-size:12.5px;line-height:1.8;color:var(--ink2)}
+.pkx b{color:var(--ink);font-weight:600}
+.tierwhy{font-size:12.5px;line-height:1.8;color:var(--ink2);margin:8px 0 2px;min-height:62px}
+.tierwhy b{color:var(--ink);font-weight:600}
+.tierwhy em{font-style:normal;color:var(--ink3);font-weight:500;margin-right:5px}
+.cut{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:620px){.cut{grid-template-columns:1fr}}
+.cut button{min-height:64px;border:1px solid var(--line2);border-radius:9px;background:#fff;font-size:13.5px;color:var(--ink);text-align:left;padding:9px 12px}
+.cut button.on{border-color:var(--green);background:#EAF2EF}
+.cut button span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.cutres{border:1px solid var(--line);border-radius:9px;background:#FCFBF9;padding:10px 12px;margin-top:10px}
+.cutres .ln{display:flex;gap:10px;font-size:12.5px;padding:3px 0;color:var(--ink2)}
+.cutres .ln b{flex:0 0 60px;color:var(--ink3);font-weight:500}
+.cutres .ln span{color:var(--ink)}
+
+/* ---------- 题目 ---------- */
+.qmeta{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--ink3);background:#fff}
+.tag.pri{border-color:#B9CEC7;color:var(--green);background:#F3F9F6}
+.tag.mid{border-color:#E8DCC2;color:var(--amber);background:#FDFAF3}
+.stem{font-size:15.5px;line-height:1.85;margin-bottom:14px}
+.stem b{font-weight:600;color:#2B3633}
+.snote{font-size:11.5px;color:var(--ink3);display:block;margin-top:7px;line-height:1.6}
+.fig{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;margin-bottom:14px}
+.fig svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto}
+.fig figcaption{font-size:11.5px;color:var(--ink3);padding:4px 6px 2px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;min-height:52px;padding:11px 13px;
+  border:1.5px solid var(--line);border-radius:9px;background:#fff;margin-bottom:9px;font-size:14.5px;line-height:1.6;
+  transition:border-color .12s,background .12s}
+.opt:hover{border-color:#B9CEC7}
+.opt .k{flex:0 0 20px;font-weight:700;color:var(--ink3)}
+.opt.sel{border-color:var(--green);background:#EAF2EF}
+.opt.sel .k{color:var(--green)}
+.opt.right{border-color:var(--ok);background:#F1F8F3}
+.opt.wrong{border-color:var(--bad);background:#FDF3F1}
+.opt[disabled]{cursor:default}
+
+.build{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
+.step{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 13px}
+.step.ok{border-color:#CFE3D8;background:#FBFDFC}
+.step.no{border-color:#E8C9C2;background:#FEFBFA}
+.step .sh{display:flex;gap:9px;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:9px}
+.step .sn{flex:0 0 21px;width:21px;height:21px;border-radius:50%;background:var(--lock);color:var(--ink2);
+  font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.step.ok .sn{background:#EAF2EF;color:var(--ok)}
+.step.no .sn{background:#FBE9E4;color:var(--bad)}
+.bopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:8px;background:#fff;
+  padding:8px 10px;font-size:13.2px;line-height:1.6;margin-bottom:6px;min-height:42px}
+.bopt:last-child{margin-bottom:0}
+.bopt:hover{border-color:#B9CEC7}
+.bopt.sel{border-color:var(--green);background:#EAF2EF}
+.bopt.right{border-color:var(--ok);background:#F1F8F3}
+.bopt.wrong{border-color:var(--bad);background:#FDF3F1}
+.bopt[disabled]{cursor:default}
+
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13.5px;line-height:1.75}
+.fb.ok{background:#F1F8F3;border:1px solid #CFE3D8}
+.fb.bad{background:#FDF3F1;border:1px solid #E8C9C2}
+.fb .h{font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fb .etag{font-size:10.5px;background:#fff;border:1px solid #E8C9C2;color:var(--bad);border-radius:3px;padding:0 5px;font-weight:700}
+.fb .step-tag{font-size:10.5px;background:#fff;border:1px solid #E8C9C2;color:var(--bad);border-radius:3px;padding:0 5px;font-weight:700}
+.fb p{color:#4A5652}
+.fb .fix{border-left:2px solid #CFE3D8;padding-left:10px;margin:8px 0}
+.fb .probe{margin-top:9px;padding-top:8px;border-top:1px dashed #E3DED4;color:var(--ink2);font-size:12.5px}
+.figreveal{margin:10px 0 4px}
+.figreveal svg{width:100%;height:auto;max-height:250px}
+
+/* ---------- 小结 ---------- */
+.sumwrap{max-width:640px}
+.sumwrap h1{font-size:24px;margin-bottom:14px}
+.sum{border:1px solid var(--line);border-radius:11px;background:#fff;padding:6px 15px;margin-bottom:14px}
+.sum .row{display:flex;justify-content:space-between;padding:8px 0;font-size:13.5px;border-bottom:1px solid #F0ECE4;color:var(--ink2)}
+.sum .row:last-child{border-bottom:0}
+.sum .row b{color:var(--ink);font-weight:600}
+.verdict{border-radius:10px;padding:13px 15px;font-size:13.5px;line-height:1.75}
+.verdict.pass{background:#F1F8F3;border:1px solid #CFE3D8}
+.verdict.fail{background:#FDFAF3;border:1px solid #E8DCC2}
+.grid6s{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}
+@media(max-width:640px){.grid6s{grid-template-columns:repeat(3,1fr)}}
+.gcell{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 6px;text-align:center}
+.gcell .gi{font-size:11px;color:var(--ink3);font-weight:700}
+.gcell .gs{font-size:11.5px;margin-top:3px;color:var(--ink2)}
+.gcell.ok{background:#F1F8F3;border-color:#CFE3D8}
+.gcell.ok .gs{color:var(--ok)}
+.gcell.swap{background:#F3F9F6;border-color:#B9CEC7}
+.gcell.swap .gs{color:var(--green)}
+.gcell.again{background:#FDFAF3;border-color:#E8DCC2}
+.gcell.again .gs{color:var(--amber)}
+.gcell.none .gs{color:var(--ink3)}
+</style>
+</head>
+<body>
+<!--__M0_DEFS__-->
+<div class="app">
+  <header class="zA" id="zA"></header>
+  <div class="zbody">
+    <main class="zB" id="zB"></main>
+    <aside class="zD" id="zD"></aside>
+  </div>
+  <footer class="zC" id="zC"></footer>
+</div>
+
+<script>
+/*__M0_DATA__*/
+</script>
+
+<script>
+/* ==================================================================
+   M0 切片运行时
+   六个考点 × (6 主簇 + 2 备用) = 48 题；五道演示 + 一道已有
+   ================================================================== */
+var KEY = 'sysWb_m0_v1';
+var ATOMS = M0_DATA;
+var IDX = {};
+for (var q=0;q<ATOMS.length;q++) IDX[ATOMS[q].id] = ATOMS[q];
+
+var SAVE = { v:1, atoms:{}, cur:null };
+var V = { view:'home', a:null, i:0, phase:'q', sel:null, bpicks:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+var ITEMS = [], MAP = {}, MAIN = [], DEMO_ID = null;
+
+var $A = document.getElementById('zA');
+var $B = document.getElementById('zB');
+var $D = document.getElementById('zD');
+var $C = document.getElementById('zC');
+
+/* ---------- 存储 ---------- */
+function loadSave(){
+  try{
+    var s = localStorage.getItem(KEY);
+    if (s) { var o = JSON.parse(s); if (o && o.v === 1) SAVE = o; }
+  }catch(e){}
+  if (!SAVE.atoms) SAVE.atoms = {};
+}
+function writeSave(){
+  try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){}
+}
+function atomRec(id){
+  if (!SAVE.atoms[id]) SAVE.atoms[id] = { log:[], best:'none', seen:0 };
+  return SAVE.atoms[id];
+}
+/* 一个考点的状态：none / doing / swap / ok / again */
+function atomState(id){
+  var r = atomRec(id);
+  if (!r.log.length) return 'none';
+  var ok=0, sw=0, ag=0;
+  for (var i=0;i<r.log.length;i++){
+    if (r.log[i]==='ok') ok++; else if (r.log[i]==='swap') sw++; else if (r.log[i]==='again') ag++;
+  }
+  if (ag) return 'again';
+  if (ok + sw + ag < 6) return 'doing';
+  return sw ? 'swap' : 'ok';
+}
+function passedCount(){
+  var n=0;
+  for (var i=0;i<ATOMS.length;i++){ var s=atomState(ATOMS[i].id); if (s==='ok'||s==='swap') n++; }
+  return n;
+}
+
+/* ---------- 小工具 ---------- */
+function pathOf(d, x0, y0, w, h, ymin, ymax){
+  var s='';
+  for (var i=0;i<d.length;i++){
+    var px = x0 + w*i/(d.length-1);
+    var py = y0 + h - (d[i]-ymin)/(ymax-ymin)*h;
+    s += (i?' L':'M') + px.toFixed(1) + ',' + py.toFixed(1);
+  }
+  return s;
+}
+function shuffle(a){
+  var b=a.slice();
+  for (var k=b.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=b[k]; b[k]=b[j]; b[j]=t; }
+  return b;
+}
+function dotsHtml(){
+  var s='';
+  for (var k=0;k<MAIN.length;k++){
+    var cls='';
+    if (V.log[k]==='ok') cls='done';
+    else if (V.log[k]==='swap') cls='swap';
+    else if (V.log[k]==='again') cls='fail';
+    else if (k===V.i && (V.phase==='q'||V.phase==='fb')) cls='cur';
+    s += '<i class="'+cls+'"></i>';
+  }
+  return s;
+}
+function atomName(id){ return IDX[id] ? IDX[id].name : id; }
+function idxOf(id){ for (var i=0;i<ATOMS.length;i++) if (ATOMS[i].id===id) return i; return -1; }
+
+/* ---------- 底部按钮：唯一入口 ---------- */
+/* 禁止直接给 .btn 赋 textContent —— 会摧毁内部 <span class="n"> */
+function setAct(html){ $C.innerHTML = html; }
+
+/* ==================================================================
+   首页
+   ================================================================== */
+function renderHome(){
+  V.view = 'home'; V.a = null; DEMO_ID = null;
+  var total = ATOMS.length, pass = passedCount();
+  var again = 0, doing = 0;
+  for (var i=0;i<ATOMS.length;i++){
+    var s = atomState(ATOMS[i].id);
+    if (s==='again') again++;
+    if (s==='doing') doing++;
+  }
+
+  $A.innerHTML = '<div class="tt"><div class="t1">M0 · 系统眼</div>' +
+    '<div class="t2">第一模块 · 六个考点 · 每个 6 道题</div></div>' +
+    '<div class="rt"><button class="mini" data-act="reset">重置本模块</button></div>';
+
+  var h = '<div class="hero">' +
+    '<div class="hmod">M0 　系统眼</div>' +
+    '<h1>先学会看：要素、连接、目标</h1>' +
+    '<p class="sub">六个考点，每个六道题，从识别一路到设计。答错不跳题：能换问法的换一种问法，不能换的就回看演示再重做。两次不过，这个考点标成待重学。</p>' +
+    '<div class="hbar"><i style="width:' + Math.round(pass/total*100) + '%"></i></div>' +
+    '<div class="hnote"><span>已过 <b>' + pass + '</b> / ' + total + '</span>' +
+      (doing ? '<span>进行中 <b>' + doing + '</b></span>' : '') +
+      (again ? '<span>待重学 <b>' + again + '</b></span>' : '') +
+      '<span>进度存在这台设备上</span></div>' +
+    '</div>';
+
+  h += '<div class="grid6">';
+  for (var k=0;k<ATOMS.length;k++){
+    var a = ATOMS[k], st = atomState(a.id), cls = 'st-' + (st==='none'?'none':st);
+    var label = st==='ok' ? '已过' : st==='swap' ? '已过 · 换问法' : st==='again' ? '待重学' : st==='doing' ? '做到一半' : '没开始';
+    var finish = (st==='ok'||st==='swap');
+    h += '<button class="acard ' + cls + '" data-act="open" data-a="' + a.id + '">' +
+      '<div class="arow"><span class="aid">' + a.id + '</span><span class="astate">' + label + '</span></div>' +
+      '<div class="aname">' + a.name + '</div>' +
+      '<div class="aclaim">' + a.claim + '</div>' +
+      '<div class="afoot"><span>6 题</span><span class="go">' + (finish ? '复习 →' : '开始 →') + '</span></div>' +
+      '</button>';
+  }
+  h += '</div>';
+  $B.innerHTML = h; $B.scrollTop = 0;
+
+  $D.innerHTML = dz('这个模块在教什么',
+      '系统思维的第一层不是画回路，是先能对着一个具体对象说清三件事：里面有什么、它们怎么连、它到底在追什么。六个考点逐个练一项，最后一项是信息流。') +
+    dz('六阶怎么走',
+      '识别 → 还原 → 预测 → 反事实 → 诊断 → 设计。前四阶认结构，第五阶找病因，第六阶自己动手改。') +
+    dz('本机进度', kv('已过考点', pass + ' / ' + total) + kv('题量', '36 + 12 备用') + kv('存储', 'localStorage'));
+
+  var next = null;
+  for (var m=0;m<ATOMS.length;m++){ if (atomState(ATOMS[m].id)!=='ok' && atomState(ATOMS[m].id)!=='swap'){ next = ATOMS[m]; break; } }
+  if (!next) next = ATOMS[0];
+  var nx = atomState(next.id);
+  setAct('<div class="grow"><div class="hint">' + (pass===total
+      ? '六个考点都过了。可以点上面任意一个复习，或者重置本模块从头再走。'
+      : '下一个：' + next.id + ' ' + next.name + '（' + (nx==='again'?'待重学，再来一次':'没开始') + '）') + '</div></div>' +
+    '<button class="btn gh" data-act="modsum">看模块小结</button>' +
+    '<button class="btn p" data-act="open" data-a="' + next.id + '">' + (nx==='again'?'重来':'开始') + ' ' + next.id + '</button>');
+}
+
+function dz(t, p){ return '<div class="dz"><h4>' + t + '</h4><p>' + p + '</p></div>'; }
+function kv(k, v){ return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+
+/* ==================================================================
+   考点讲解（teach）
+   ================================================================== */
+function openAtom(id){
+  V.a = id; V.view='teach'; V.phase='teach';
+  ITEMS = IDX[id].items;
+  MAP = {}; ITEMS.forEach(function(it){ MAP[it.id]=it; });
+  MAIN = ITEMS.filter(function(i){ return i.kind==='main'; });
+  SAVE.cur = id; writeSave();
+  renderTeach();
+}
+function renderTeach(){
+  var a = IDX[V.a], n = idxOf(V.a);
+  var st = atomState(V.a);
+
+  $A.innerHTML = '<button class="back" data-act="home">←</button>' +
+    '<div class="tt"><div class="t1">' + a.id + '　' + a.name + '</div>' +
+    '<div class="t2">考点 ' + (n+1) + ' / ' + ATOMS.length + '　·　6 道题</div></div>' +
+    '<div class="rt"><div class="dots">' + dotsHtml() + '</div></div>';
+
+  var h = '<div class="hero2">' +
+    '<div class="tnav"><span>M0 · 系统眼</span><span class="sp"></span><span>' + (st==='none'?'第一次学':st==='again'?'上次待重学':'再看一遍') + '</span></div>' +
+    '<h1>' + a.name + '</h1>' +
+    '<p class="claim">' + a.claim + '</p></div>';
+
+  h += '<div class="tblock"><div class="tb-h">一句原理</div><p>' + a.teach.axiom + '</p>' +
+    (a.teach.why ? '<p class="why">' + a.teach.why + '</p>' : '') + '</div>';
+  h += '<div class="tblock demo"><div class="tb-h">演示 · ' + DEMO_TITLE[V.a] + '</div>' + demoHtml(V.a) + '</div>';
+  h += '<div class="tblock warnbox"><div class="tb-h">最常见的一种错</div><p>' + a.teach.commonWrong + '</p></div>';
+  h += '<details class="cite"><summary>出处（想看再看）</summary><p>' + a.teach.cite + '</p></details>';
+
+  $B.innerHTML = h; $B.scrollTop = 0;
+  bindDemo(V.a);
+
+  $D.innerHTML = dz('这个考点的判据', a.claim) +
+    dz('学完能做什么', (a.evidence || '').split('→').map(function(x){ return x.trim(); }).join('<br>→ ')) +
+    dz('六道题对应什么', 'L0 认得出 · L1 说得出 · L2 推得出 · L3 改一个条件看变化 · L4 找病因 · L5 自己设计。') +
+    dz('答错会怎样', '能换问法的（L1／L2）换一种表征再问一次；不能换的回看这个演示，再做一次。');
+
+  setAct('<div class="grow"><div class="hint">演示先看一遍。拖一拖、点一点，再进去答题——六道题里有三道问的就是这个演示里发生的事。</div></div>' +
+    '<button class="btn p" data-act="startQ">开始 6 道题</button>');
+}
+
+/* ==================================================================
+   演示
+   ================================================================== */
+var DEMO_TITLE = {
+  'S-01':'换掉 3 个店员，看曲线动不动',
+  'S-02':'点开三行说法，看哪条线在动',
+  'S-03':'拖圈的大小，看原因落在谁身上',
+  'S-04':'换 3 任店长，再给单子加两列',
+  'S-05':'同样 4 个人，换成接力看多几趟',
+  'S-06':'剪断一条链，看多久之后才知道'
+};
+
+function demoHtml(id){
+  if (id==='S-01') return S01();
+  if (id==='S-02') return S02();
+  if (id==='S-03') return S03();
+  if (id==='S-04') return S04();
+  if (id==='S-05') return S05();
+  if (id==='S-06') return S06();
+  return '';
+}
+
+/* S-01 换人不换戏：T2 双栏，同一批数据，一处不同 */
+function S01(){
+  var L=[11.8,11.6,11.9,11.5,11.7,11.4,11.6,11.3];
+  var R=[11.8,11.5,7.2,5.6,5.4,5.2,5.1,5.0];
+  var s='<svg viewBox="0 0 420 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两栏缺货率曲线：左栏几乎不动，右栏明显下降">';
+  s+='<g font-family="-apple-system,sans-serif" font-size="10.5" fill="#6B7671">';
+  s+='<text x="8" y="14" fill="#3D4844" font-weight="700">换掉 3 个店员</text>';
+  s+='<text x="216" y="14" fill="#3D4844" font-weight="700">只改一条连接</text>';
+  s+='<g stroke="#DCD7CD" stroke-width="1"><line x1="8" y1="122" x2="200" y2="122"/><line x1="216" y1="122" x2="408" y2="122"/></g>';
+  s+='<path d="'+pathOf(L,8,30,192,92,0,14)+'" stroke="#3D4844" stroke-width="2.2" fill="none"/>';
+  s+='<path d="'+pathOf(R,216,30,192,92,0,14)+'" stroke="#3D4844" stroke-width="2.2" fill="none"/>';
+  for (var i=0;i<8;i++){
+    var xl=8+192*i/7, xr=216+192*i/7;
+    s+='<text x="'+xl.toFixed(1)+'" y="136" text-anchor="middle" font-size="9">'+(i+1)+'</text>';
+    s+='<text x="'+xr.toFixed(1)+'" y="136" text-anchor="middle" font-size="9">'+(i+1)+'</text>';
+  }
+  s+='<text x="8" y="152" font-size="9" fill="#96876C">周</text><text x="216" y="152" font-size="9" fill="#96876C">周</text>';
+  s+='<text x="200" y="152" text-anchor="end" font-size="9" fill="#96876C">缺货率 11.8% → 11.3%</text>';
+  s+='<text x="408" y="152" text-anchor="end" font-size="9" fill="#96876C">缺货率 11.8% → 5.0%</text>';
+  s+='</g></svg>';
+  s+='<p class="dnote">左右两栏是同一家店、同一批数据、同一条时间轴，只差一处：左边一次性换掉 3 名店员，右边人一个没换、只改了一条流转规则。看左边曲线有没有因为换人改形状，再看右边改了什么。两栏纵轴是同一个量，可以直接比高低。</p>';
+  return s;
+}
+
+/* S-02 三处读数：T3 点选揭示——三个说法，点开看哪条线在动 */
+var S02_ROWS = [
+  {k:'say', name:'墙上写的目标', sub:'满意度 ≥ 4.5 分', v0:'4.6', v1:'4.6',
+   data:[4.6,4.6,4.6,4.6,4.6,4.6], lo:4.4, hi:4.8, tail:'六个月一直在 4.6 分',
+   why:'偏了没人来问，低了也没人加班。像一张贴上去的纸：风一吹还在那儿，但没人照着它做事。'},
+  {k:'grab', name:'每月抓的指标', sub:'平均通话时长',
+   data:[3.1,3.0,2.9,2.8,2.8,2.8], lo:2.72, hi:3.15, v0:'3.1', v1:'2.8', tail:'压到 2.8 分钟就停住',
+   why:'谁超了有人来问，还为此改过话术模板。这条线后面有人在使劲——有人一直在守的数，才是真目标。'},
+  {k:'real', name:'客户的实际反应', sub:'二次来电率',
+   data:[11,13,18,22,25,27], lo:8, hi:30, v0:'11%', v1:'27%', tail:'从 11% 一路涨到 27%',
+   why:'没人看、没人报、也不进任何一张考核表。可它是唯一还在说"问题没解决"的线——因为它不在任何人的视线里。'}
+];
+function S02(){
+  var s='<div class="pick" id="s02pick">';
+  for (var i=0;i<S02_ROWS.length;i++){
+    var r=S02_ROWS[i];
+    s+='<button class="pk" data-k="'+r.k+'"><span class="pkn">'+r.name+'</span>'+
+       '<span class="pks">'+r.sub+'</span><span class="pka">点开</span></button>';
+    s+='<div class="pkd" id="s02d-'+r.k+'"></div>';
+  }
+  s+='</div>';
+  s+='<p class="dnote">三行都是这个客服团队自己的说法，谁也没撒谎。一次点一行：看它那条线六个月里有没有动、停在哪儿。三行点完再回答一个问题——它到底在守哪一个。</p>';
+  return s;
+}
+function S02show(k){
+  var bs=document.querySelectorAll('#s02pick .pk');
+  for (var i=0;i<bs.length;i++){
+    var on = bs[i].getAttribute('data-k')===k;
+    bs[i].classList.toggle('on', on);
+    bs[i].querySelector('.pka').textContent = on ? '收起' : '点开';
+  }
+  for (var i=0;i<S02_ROWS.length;i++){
+    var r=S02_ROWS[i], box=document.getElementById('s02d-'+r.k);
+    if (!box) continue;
+    if (r.k!==k){ box.innerHTML=''; box.classList.remove('open'); continue; }
+    box.classList.add('open');
+    box.innerHTML='<svg viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+r.sub+'六个月的走势">'+
+      '<g font-family="-apple-system,sans-serif" font-size="9" fill="#6B7671">'+
+      '<line x1="26" y1="48" x2="288" y2="48" stroke="#DCD7CD" stroke-width="1"/>'+
+      '<path d="'+pathOf(r.data,26,10,262,34,r.lo,r.hi)+'" stroke="#3D4844" stroke-width="2.2" fill="none"/>'+
+      '<text x="26" y="58">第 1 月</text><text x="288" y="58" text-anchor="end">第 6 月</text>'+
+      '</g></svg>'+
+      '<p class="pkx"><b>'+r.tail+'。</b>'+r.why+'</p>';
+  }
+}
+
+/* S-03 边界橡皮筋：T1 拖半径 */
+var S03_TIER = [
+  {r:38, name:'只圈小区（50 米）', inside:'小区车位 120 个、住户 260 户', where:'车位缺口 40 个', act:'把绿化带改成车位',
+   why:'圈里只有车位和住户，能数的就这两个数：120 个位、260 户，缺口 40 个。这个圈里唯一能动手的东西就是车位，所以对策只能是铲绿化带——答案被圈的大小锁死了，不是你想窄了。'},
+  {r:90, name:'圈到 300 米', inside:'再加隔壁写字楼：夜间空位 200 个', where:'时段错配，不是车位不够', act:'晚上错时租写字楼车位',
+   why:'把写字楼圈进来，多出一个事实：夜里空着 200 个位。原因当场从"车位少"变成"时段错"，对策一分钱没花。数字一个没改，改的只是圈到哪儿为止。'},
+  {r:0, name:'圈到片区规划', inside:'再加配建标准：0.6 车位／户', where:'配建标准本身定低了', act:'推动改配建标准',
+   why:'再往上圈一层，看见 0.6 车位／户这条标准——它定的时候这小区还没盖。到这一层，"谁做得不对"这个问题失效了：没有哪个人做错，是当年那把尺子短了。'}
+];
+function S03(){
+  var s='<div class="drow"><div class="seg" id="s03seg">';
+  for (var i=0;i<3;i++) s+='<button data-t="'+i+'">'+S03_TIER[i].name+'</button>';
+  s+='</div></div>';
+  s+='<svg viewBox="0 0 420 184" style="max-width:400px" xmlns="http://www.w3.org/2000/svg" id="s03svg" role="img" aria-label="边界半径变化的地图：小区、写字楼、片区"></svg>';
+  s+='<div class="tierwhy" id="s03out"></div>';
+  s+='<p class="dnote">现在圈的是小区，最常见的划法。往上再点两档，同一批数字不变，只有圈在长大——看原因从哪一层搬到哪一层，搬完你会认出来：边界不是世界本来就有的缝。</p>';
+  return s;
+}
+function S03draw(t){
+  if (t < 0){  // 保留未选状态，正常流程不会走到
+    var sv = document.getElementById('s03svg');
+    if (sv) sv.innerHTML='<g font-family="-apple-system,sans-serif" font-size="9.5" fill="#6B7671">'+
+      '<rect x="188" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#3D4844" stroke-width="1.5"/>'+
+      '<text x="210" y="96" text-anchor="middle" fill="#3D4844">小区</text>'+
+      '<rect x="126" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#A8A29A"/>'+
+      '<text x="148" y="96" text-anchor="middle">写字楼</text>'+
+      '<rect x="336" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#A8A29A"/>'+
+      '<text x="358" y="96" text-anchor="middle">商场</text>'+
+      '<text x="210" y="176" text-anchor="middle" fill="#96876C">虚线还没画——上面选一个档位</text></g>';
+    var o0 = document.getElementById('s03out');
+    if (o0) o0.innerHTML='<span style="color:var(--ink3)">先点一个档位。三个档位是同一个问题，只是圈到的地方不一样。</span>';
+    return;
+  }
+  var d = S03_TIER[t];
+  var s='<g font-family="-apple-system,sans-serif" font-size="9.5" fill="#6B7671">';
+  if (t===2){
+    s+='<rect x="6" y="4" width="408" height="176" rx="8" fill="#FDFAF3" stroke="#B08127" stroke-width="1.3" stroke-dasharray="5 4"/>';
+    s+='<text x="22" y="28" fill="#B08127">整个片区：配建标准 0.6 车位／户</text>';
+  } else {
+    s+='<circle cx="210" cy="92" r="'+d.r+'" fill="#F3F9F6" stroke="#2F6F62" stroke-width="1.4" stroke-dasharray="6 4"/>';
+  }
+  s+='<rect x="188" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#3D4844" stroke-width="1.5"/>';
+  s+='<text x="210" y="96" text-anchor="middle" fill="#3D4844">小区</text>';
+  s+='<rect x="126" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#A8A29A"/>';
+  s+='<text x="148" y="96" text-anchor="middle">写字楼</text>';
+  s+='<rect x="336" y="78" width="44" height="28" rx="4" fill="#fff" stroke="#A8A29A"/>';
+  s+='<text x="358" y="96" text-anchor="middle">商场</text>';
+  if (t===0) s+='<text x="148" y="122" text-anchor="middle" fill="#A8A29A">在圈外</text>';
+  if (t===1) s+='<text x="358" y="122" text-anchor="middle" fill="#A8A29A">在圈外</text>';
+  s+='</g>';
+  var svg = document.getElementById('s03svg');
+  if (svg) svg.innerHTML = s;
+  var out = document.getElementById('s03out');
+  if (out) out.innerHTML = '<em>原因落在</em><b>' + d.where + '</b><em style="margin-left:14px">对策</em><b>' + d.act + '</b><br>' + d.why;
+}
+
+/* S-04 换人不换结构：T2，左三条重叠，右一条下台阶 */
+function S04(){
+  var A=[4.0,4.2,4.4,4.2,4.3,4.2], B=[4.1,4.3,4.2,4.4,4.2,4.1], C=[4.2,4.0,4.3,4.2,4.1,4.2];
+  var D=[4.2,4.2,4.2,3.4,2.6,2.1,1.9];
+  var s='<svg viewBox="0 0 420 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两栏：左栏三任店长期间缺货率几乎重叠，右栏加两列后明显下降">';
+  s+='<g font-family="-apple-system,sans-serif" font-size="10.5" fill="#6B7671">';
+  s+='<text x="8" y="14" fill="#3D4844" font-weight="700">换掉店长（三次）</text>';
+  s+='<text x="216" y="14" fill="#3D4844" font-weight="700">同一个人，给下单表加两列</text>';
+  s+='<g stroke="#DCD7CD" stroke-width="1"><line x1="8" y1="122" x2="200" y2="122"/><line x1="216" y1="122" x2="408" y2="122"/></g>';
+  s+='<path d="'+pathOf(A,8,30,192,86,1.4,4.8)+'" stroke="#3D4844" stroke-width="2.2" fill="none"/>';
+  s+='<path d="'+pathOf(B,8,30,192,86,1.4,4.8)+'" stroke="#3D4844" stroke-width="1.4" stroke-dasharray="7 4" fill="none"/>';
+  s+='<path d="'+pathOf(C,8,30,192,86,1.4,4.8)+'" stroke="#3D4844" stroke-width="1.4" stroke-dasharray="2 4" fill="none"/>';
+  s+='<path d="'+pathOf(D,216,30,192,86,1.4,4.8)+'" stroke="#3D4844" stroke-width="2.2" fill="none"/>';
+  s+='<line x1="216" y1="30" x2="216" y2="122" stroke="#DCD7CD" stroke-width="1" stroke-dasharray="3 3"/>';
+  s+='<text x="8" y="146" font-size="9" fill="#96876C">三任店长，三条线</text>';
+  s+='<text x="216" y="146" font-size="9" fill="#96876C">加「促销」「天气」两列</text>';
+  s+='<text x="200" y="162" text-anchor="end" font-size="9" fill="#96876C">缺货率一直没动</text>';
+  s+='<text x="408" y="162" text-anchor="end" font-size="9" fill="#96876C">缺货率 11.2% → 5.1%</text>';
+  s+='</g></svg>';
+  s+='<p class="dnote">左边把下单人依次换成 A、B 和公认最优秀的 C，右边一个人没换、只在下单表上加了促销和天气两列。左图三条线几乎叠成一条，右图分开往下走。两边只差一处：动的是人，还是人手里那张单。</p>';
+  return s;
+}
+
+/* S-05 同一批人换连接：T1 切 A/B */
+var S05_AB = {
+  A:{n:48, name:'各自跑', note:'4 个人单圈都是 5 分 00 秒。跑完一圈，各自在起点等下一趟。'},
+  B:{n:62, name:'接力', note:'还是那 4 个人、还是 5 分 00 秒。交接区把等人的时间接走了。'}
+};
+function S05(){
+  var s='<div class="drow"><div class="seg" id="s05seg">' +
+    '<button data-t="A" class="on">跑道 A：各自跑</button>' +
+    '<button data-t="B">跑道 B：接力</button></div></div>';
+  s+='<div class="big" id="s05num">48<small>趟／小时</small></div>';
+  s+='<div id="s05note" style="font-size:12.5px;color:#6B7671;margin:2px 0 8px;line-height:1.6"></div>';
+  s+='<svg viewBox="0 0 420 168" xmlns="http://www.w3.org/2000/svg" id="s05svg" role="img" aria-label="两种跑道布局"></svg>';
+  s+='<p class="dnote">先看 A：4 个人各自跑，一圈 5 分 00 秒，跑完在起点等下一趟。再切 B：还是这 4 个人、还是 5 分 00 秒，只是把棒交出去。人数、单圈、跑道都没变，那个数却变了——多出来的部分不在任何人身上。</p>';
+  return s;
+}
+function S05draw(t){
+  var s='<g font-family="-apple-system,sans-serif" font-size="9.5" fill="#6B7671">';
+  if (t==='A'){
+    for (var i=0;i<4;i++){
+      var y=26+i*34;
+      s+='<rect x="16" y="'+y+'" width="388" height="16" rx="8" fill="#F7F5F0" stroke="#DCD7CD"/>';
+      s+='<circle cx="'+(60+i*38)+'" cy="'+(y+8)+'" r="5.5" fill="#3D4844"/>';
+      s+='<text x="'+(60+i*38)+'" y="'+(y-6)+'" text-anchor="middle" font-size="8.5">人 '+(i+1)+'</text>';
+    }
+    s+='<text x="16" y="160" fill="#96876C">四条跑道，各跑各的，跑完在起点等下一趟</text>';
+  } else {
+    s+='<rect x="16" y="52" width="388" height="26" rx="13" fill="#F7F5F0" stroke="#DCD7CD"/>';
+    for (var j=0;j<4;j++){
+      var x=40+j*96;
+      s+='<circle cx="'+x+'" cy="65" r="7" fill="#3D4844"/>';
+      s+='<text x="'+x+'" y="44" text-anchor="middle" font-size="8.5">人 '+(j+1)+'</text>';
+      s+='<line x1="'+(x+10)+'" y1="65" x2="'+(x+82)+'" y2="65" stroke="#2F6F62" stroke-width="1.4" stroke-dasharray="4 3"/>';
+      s+='<text x="'+(x+44)+'" y="84" text-anchor="middle" font-size="8" fill="#2F6F62">交接</text>';
+    }
+    s+='<text x="16" y="160" fill="#96876C">一条跑道，四段交接，接的人从下一个点出发</text>';
+  }
+  s+='</g>';
+  var svg=document.getElementById('s05svg'); if (svg) svg.innerHTML=s;
+  var d=S05_AB[t];
+  var num=document.getElementById('s05num'); if (num) num.innerHTML=d.n+'<small>趟／小时</small>';
+  var nt=document.getElementById('s05note'); if (nt) nt.textContent=d.note;
+}
+
+/* S-06 剪两刀：T3 点选揭示 */
+var S06_CUT = {
+  none:{k:'都不剪', a:'一切正常', b:'—', c:'库存周转 4.2 次／月，报表对得上'},
+  phys:{k:'剪断物理流（停止配送）', a:'当天下午', b:'门店店长', c:'货架空，立刻缺货，所有人都知道'},
+  info:{k:'剪断信息流（门店不报库存）', a:'三个月后', b:'总部财务对账', c:'库存积压 2.3 倍，没有一个人上报'}
+};
+function S06(){
+  var s='<div class="cut" id="s06cut">' +
+    '<button data-t="none" class="on">都不剪<span>照常营业</span></button>' +
+    '<button data-t="phys">剪断物理流<span>配送停了</span></button>' +
+    '<button data-t="info">剪断信息流<span>门店照卖，只是不报库存</span></button>' +
+    '</div>';
+  s+='<div class="cutres" id="s06res"></div>';
+  s+='<p class="dnote">两刀剪在同一条链上，剪完都是货送不到。可第一刀下去系统当场就叫，第二刀下去没人喊——车照跑、货照送、报表照填。比的是系统隔多久才知道自己出了事，不是损失大小。</p>';
+  return s;
+}
+function S06draw(t){
+  var d=S06_CUT[t];
+  var out=document.getElementById('s06res');
+  if (!out) return;
+  out.innerHTML='<div class="ln"><b>多久发现</b><span>'+d.a+'</span></div>' +
+    '<div class="ln"><b>谁先发现</b><span>'+d.b+'</span></div>' +
+    '<div class="ln"><b>后果</b><span>'+d.c+'</span></div>';
+  var bs=document.querySelectorAll('#s06cut button');
+  for (var i=0;i<bs.length;i++){
+    if (bs[i].getAttribute('data-t')===t) bs[i].classList.add('on'); else bs[i].classList.remove('on');
+  }
+}
+
+/* ---------- 演示绑定 ---------- */
+function bindDemo(id){
+  DEMO_ID = id;
+  if (id==='S-02'){
+    var pk=document.getElementById('s02pick');
+    if (pk) pk.addEventListener('click', function(e){
+      var b=e.target.closest('.pk'); if(!b) return;
+      var k=b.getAttribute('data-k');
+      S02show(b.classList.contains('on') ? '' : k);
+    });
+  }
+  if (id==='S-03'){
+    S03draw(0);
+    var b0=document.querySelectorAll('#s03seg button');
+    if (b0[0]) b0[0].classList.add('on');
+    var seg=document.getElementById('s03seg');
+    if (seg) seg.addEventListener('click', function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var t=parseInt(b.getAttribute('data-t'),10);
+      S03draw(t);
+      var bs=seg.querySelectorAll('button');
+      for (var i=0;i<bs.length;i++){ if (parseInt(bs[i].getAttribute('data-t'),10)===t) bs[i].classList.add('on'); else bs[i].classList.remove('on'); }
+    });
+  }
+  if (id==='S-05'){
+    S05draw('A');
+    var s5=document.getElementById('s05seg');
+    if (s5) s5.addEventListener('click', function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var t=b.getAttribute('data-t');
+      S05draw(t);
+      var bs=s5.querySelectorAll('button');
+      for (var i=0;i<bs.length;i++){ if (bs[i].getAttribute('data-t')===t) bs[i].classList.add('on'); else bs[i].classList.remove('on'); }
+    });
+  }
+  if (id==='S-06'){
+    S06draw('none');
+    var s6=document.getElementById('s06cut');
+    if (s6) s6.addEventListener('click', function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      S06draw(b.getAttribute('data-t'));
+    });
+  }
+}
+
+/* ==================================================================
+   答题
+   ================================================================== */
+function startQ(){
+  V.view='q'; V.i=0; V.phase='q'; V.sel=null; V.bpicks={};
+  V.swapUsed={}; V.demoSeen={}; V.retry={}; V.log=[];
+  renderQ();
+}
+function currentItem(){
+  var m = MAIN[V.i];
+  if (!m) return null;
+  if (V.swapUsed[V.i] && m.swapId && MAP[m.swapId]) return MAP[m.swapId];
+  return m;
+}
+function renderQ(){
+  V.phase='q'; V.sel=null; V.bpicks={};
+  var it = currentItem();
+  var isSwap = (it.kind==='swap');
+  var isBuild = (it.type==='build');
+
+  $A.innerHTML = '<button class="back" data-act="backQ">←</button>' +
+    '<div class="tt"><div class="t1">第 ' + (V.i+1) + ' / ' + MAIN.length + ' 题　·　' + V.a + ' ' + atomName(V.a) + '</div>' +
+    '<div class="t2">' + it.level + '　·　' + it.rep + (isSwap?'　·　换个问法':'') + '</div></div>' +
+    '<div class="rt"><div class="dots">' + dotsHtml() + '</div></div>';
+
+  var tags = '<span class="tag pri">' + it.level + '</span><span class="tag">' + it.rep + '</span>';
+  if (isSwap) tags += '<span class="tag mid">换个问法</span>';
+  if (isBuild) tags += '<span class="tag mid">分三步答</span>';
+
+  var h = '<div class="qmeta">' + tags + '</div>';
+  h += '<p class="stem">' + it.stem + '</p>';
+  if (it.fig) h += '<figure class="fig">' + it.fig + '</figure>';
+
+  if (isBuild){
+    h += '<div class="build" id="build">';
+    for (var s=0;s<it.steps.length;s++){
+      var sp=it.steps[s];
+      var opts = V.retry[V.i] ? shuffle(sp.opts) : sp.opts;
+      h += '<div class="step" id="step'+s+'">';
+      h += '<div class="sh"><span class="sn">'+(s+1)+'</span><span>'+sp.h+'</span></div>';
+      for (var o=0;o<opts.length;o++){
+        h += '<button class="bopt" data-act="bopt" data-s="'+s+'" data-k="'+opts[o].k+'">'+opts[o].t+'</button>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+  } else {
+    var order = V.retry[V.i] ? shuffle(it.opts) : it.opts;
+    h += '<div id="opts">';
+    for (var j=0;j<order.length;j++){
+      h += '<button class="opt" data-act="opt" data-k="'+order[j].k+'"><span class="k">'+order[j].k+'</span><span>'+order[j].t+'</span></button>';
+    }
+    h += '</div>';
+  }
+  h += '<div id="fb"></div>';
+
+  $B.innerHTML = h; $B.scrollTop = 0;
+  setAct('<div class="grow"><div class="hint">' + (isBuild?'三步都选完才能提交。':'选一个，再提交。') + '</div></div>' +
+    '<button class="btn p" id="submit" data-act="submit" disabled>提交答案</button>');
+}
+
+function pickOpt(k){
+  if (V.phase!=='q') return;
+  V.sel=k;
+  var bs=$B.querySelectorAll('.opt');
+  for (var i=0;i<bs.length;i++){
+    if (bs[i].getAttribute('data-k')===k) bs[i].classList.add('sel');
+    else bs[i].classList.remove('sel');
+  }
+  updateSubmit();
+}
+function pickBopt(s, k){
+  if (V.phase!=='q') return;
+  V.bpicks[s]=k;
+  var box=document.getElementById('step'+s);
+  var bs=box.querySelectorAll('.bopt');
+  for (var i=0;i<bs.length;i++){
+    if (bs[i].getAttribute('data-k')===k) bs[i].classList.add('sel');
+    else bs[i].classList.remove('sel');
+  }
+  updateSubmit();
+}
+function updateSubmit(){
+  var btn=document.getElementById('submit');
+  if (!btn) return;
+  var it=currentItem(), ready;
+  if (it.type==='build'){
+    ready=true;
+    for (var s=0;s<it.steps.length;s++){ if (!V.bpicks[s]){ ready=false; break; } }
+  } else ready=!!V.sel;
+  btn.disabled=!ready;
+}
+
+function gradeBuild(it){
+  for (var s=0;s<it.steps.length;s++){
+    var sp=it.steps[s], p=V.bpicks[s];
+    if (!p) return {ok:false, step:s, key:'_short'};
+    if (p!==sp.ans) return {ok:false, step:s, key:p};
+  }
+  return {ok:true};
+}
+
+function submit(){
+  if (V.phase!=='q') return;
+  var it=currentItem();
+  if (it.type==='build'){
+    if (document.getElementById('submit').disabled) return;
+    var g=gradeBuild(it);
+    V.phase='fb';
+    document.getElementById('submit').disabled=true;
+    for (var s=0;s<it.steps.length;s++){
+      var box=document.getElementById('step'+s), sp=it.steps[s], p=V.bpicks[s];
+      var bs=box.querySelectorAll('.bopt');
+      box.classList.add(g.ok || s<g.step ? 'ok' : 'no');
+      for (var i=0;i<bs.length;i++){
+        var k=bs[i].getAttribute('data-k');
+        bs[i].disabled=true; bs[i].classList.remove('sel');
+        if (k===sp.ans) bs[i].classList.add('right');
+        else if (k===p) bs[i].classList.add('wrong');
+      }
+    }
+    var fb=document.getElementById('fb');
+    if (g.ok){
+      V.log[V.i]= (it.kind==='swap')?'swap':'ok';
+      fb.innerHTML='<div class="fb ok"><div class="h">三步都对了</div><p>'+it.fix+'</p>' +
+        '<p class="probe">'+it.probe+'</p></div>';
+      commit();
+      afterCorrect();
+      return;
+    }
+    var sp2=it.steps[g.step];
+    var w=(sp2.why && sp2.why[g.key]) || {tag:'E1', t:'这一步的判断与要点不符。'};
+    var fh='<div class="fb bad"><div class="h">没答对 <span class="step-tag">第 '+(g.step+1)+' 步</span> <span class="etag">'+w.tag+'</span></div>' +
+      '<p>'+w.t+'</p><div class="fix"><b>正确思路　</b>'+it.fix+'</div><p class="probe">'+it.probe+'</p></div>';
+    afterWrong(it, fh, fb);
+    return;
+  }
+
+  if (!V.sel) return;
+  V.phase='fb';
+  var ok=(V.sel===it.ans);
+  var btns=$B.querySelectorAll('.opt');
+  for (var j2=0;j2<btns.length;j2++){
+    var kk=btns[j2].getAttribute('data-k');
+    btns[j2].disabled=true;
+    if (kk===it.ans) btns[j2].classList.add('right');
+    else if (kk===V.sel) btns[j2].classList.add('wrong');
+    btns[j2].classList.remove('sel');
+  }
+  document.getElementById('submit').disabled=true;
+  var fb2=document.getElementById('fb');
+  if (ok){
+    V.log[V.i]= (it.kind==='swap')?'swap':'ok';
+    fb2.innerHTML='<div class="fb ok"><div class="h">答对了</div><p>'+it.fix+'</p>' +
+      (it.reveal ? '<div class="figreveal">'+it.reveal+'</div>' : '') +
+      '<p class="probe">'+it.probe+'</p></div>';
+    commit();
+    afterCorrect();
+    return;
+  }
+  var wr=it.why[V.sel] || {tag:'E1', t:'这个选项与判据不符。'};
+  var fh2='<div class="fb bad"><div class="h">没答对 <span class="etag">'+wr.tag+'</span></div>' +
+    '<p>'+wr.t+'</p><div class="fix"><b>正确思路　</b>'+it.fix+'</div><p class="probe">'+it.probe+'</p></div>';
+  afterWrong(it, fh2, fb2);
+}
+
+/* 把当前一题的判定写进存档 */
+function commit(){
+  var r=atomRec(V.a);
+  r.log[V.i]=V.log[V.i];
+  r.seen=(r.seen||0)+1;
+  var s=atomState(V.a);
+  r.best=s;
+  writeSave();
+}
+
+function afterCorrect(){
+  var last=(V.i===MAIN.length-1);
+  setAct('<div class="grow"><div class="hint">' + (last?'六道题走完了':'对了。下一题换一个表征问同一件事。') + '</div></div>' +
+    '<button class="btn p" data-act="next">' + (last?'看这个考点的结果':'下一题') + '</button>');
+}
+
+/* 答错的三条路：换问法 → 回看演示 → 待重学 */
+function afterWrong(it, fbHtml, fbEl){
+  var hasSwap = !!(it.swapId && MAP[it.swapId]);
+  var alreadySwap = (it.kind==='swap');
+  var seenDemo = V.demoSeen[V.i];
+
+  if (hasSwap && !alreadySwap && !seenDemo){
+    fbEl.innerHTML = fbHtml;
+    setAct('<div class="grow"><div class="hint">答错不给下一题。唯一的路是换一种表征，把同一件事重问一次。</div></div>' +
+      '<button class="btn w" data-act="swap">换个问法再来</button>');
+    return;
+  }
+  if (!seenDemo){
+    V.demoSeen[V.i]=true;
+    fbEl.innerHTML = fbHtml +
+      '<div class="tblock demo" style="margin-top:12px"><div class="tb-h">回看一眼 · ' + DEMO_TITLE[V.a] + '</div>' +
+      demoHtml(V.a) + '</div>';
+    bindDemo(V.a);
+    setAct('<div class="grow"><div class="hint">这一题先不计入掌握。看完演示再重做一次' + (V.retry[V.i]?'':'，选项顺序会变') + '。</div></div>' +
+      '<button class="btn p" data-act="again">回来重做</button>');
+    return;
+  }
+  V.log[V.i]='again';
+  commit();
+  fbEl.innerHTML = fbHtml + '<div class="tblock warnbox" style="margin-top:12px"><div class="tb-h">这个考点先记在这里</div>' +
+    '<p>两次都没过，系统不放你过去，也不让你卡死。这个考点被标成<b>待重学</b>，明天会换第三种表征再问你一次。</p></div>';
+  var last=(V.i===MAIN.length-1);
+  setAct('<div class="grow"><div class="hint">这个考点记成待重学。后面的题先走完，回头再来。</div></div>' +
+    '<button class="btn g" data-act="next">' + (last?'看这个考点的结果':'下一题') + '</button>');
+}
+
+/* ==================================================================
+   小结
+   ================================================================== */
+function renderAtomSum(){
+  V.view='sum'; V.phase='sum';
+  var ok=0,sw=0,ag=0;
+  for (var k=0;k<MAIN.length;k++){
+    if (V.log[k]==='ok') ok++; else if (V.log[k]==='swap') sw++; else if (V.log[k]==='again') ag++;
+  }
+  var pass=(ag===0), n=MAIN.length;
+  $A.innerHTML = '<button class="back" data-act="home">←</button>' +
+    '<div class="tt"><div class="t1">' + V.a + '　' + atomName(V.a) + '</div><div class="t2">考点结果</div></div>';
+
+  var h='<div class="sumwrap"><h1>' + (pass?'这个考点过了':'这个考点待重学') + '</h1>' +
+    '<div class="sum">' +
+      '<div class="row"><span>一次答对</span><b>' + ok + ' / ' + n + '</b></div>' +
+      '<div class="row"><span>换问法才过</span><b>' + sw + ' / ' + n + '</b></div>' +
+      '<div class="row"><span>两次没过（待重学）</span><b>' + ag + ' / ' + n + '</b></div>' +
+    '</div>' +
+    '<div class="verdict ' + (pass?'pass':'fail') + '">' +
+      (pass
+        ? '<b>判据：</b>六道题里没有一道两次不过。' + (sw?'<br>有 ' + sw + ' 道是换问法才过的——它们恰恰最该记：第一次是靠某种特定问法蒙对的。':'')
+        : '<b>判据：</b>有 ' + ag + ' 道题两次没过。不是分数不够，是这个考点还没拿下。系统不会让你进下一模块，明天的题会换一种表征再问。') +
+    '</div>' +
+    '<p class="sub" style="margin-top:14px;font-size:12.5px;color:#8C938E">这一页的结果已经写进本机存档。刷新、关掉再打开都在。</p></div>';
+
+  $B.innerHTML=h; $B.scrollTop=0;
+  $D.innerHTML = dz('下一步', pass?'回 M0 选下一个考点。':'这个考点留在首页，标成待重学。') +
+    dz('掌握度怎么算', '一次答对、换问法才过、两次没过——三种结果都记下来，不看分数。');
+
+  var nidx=V.i+1;
+  var nxt=null;
+  for (var m=0;m<ATOMS.length;m++){
+    var s=atomState(ATOMS[m].id);
+    if (s!=='ok' && s!=='swap'){ nxt=ATOMS[m]; break; }
+  }
+  setAct('<div class="grow"><div class="hint">' + (nxt?'下一个：' + nxt.id + ' ' + nxt.name:'六个考点都过完了，去看模块小结。') + '</div></div>' +
+    '<button class="btn g" data-act="home">返回 M0</button>' +
+    (nxt ? '<button class="btn p" data-act="open" data-a="' + nxt.id + '">去 ' + nxt.id + '</button>'
+         : '<button class="btn p" data-act="modsum">模块小结</button>'));
+}
+
+function renderModSum(){
+  V.view='modsum';
+  var pass=passedCount(), total=ATOMS.length;
+  $A.innerHTML = '<button class="back" data-act="home">←</button>' +
+    '<div class="tt"><div class="t1">M0 · 模块小结</div><div class="t2">六个考点 · 掌握度</div></div>';
+
+  var cells='';
+  for (var i=0;i<ATOMS.length;i++){
+    var st=atomState(ATOMS[i].id);
+    var lb = st==='ok'?'稳':st==='swap'?'过':st==='again'?'待补':st==='doing'?'一半':'未';
+    cells += '<div class="gcell ' + (st==='none'?'none':st) + '"><div class="gi">' + ATOMS[i].id + '</div><div class="gs">' + lb + '</div></div>';
+  }
+  var weak=[], anon=0;
+  for (var j=0;j<ATOMS.length;j++){
+    var stj=atomState(ATOMS[j].id); if(stj==='again') anon++;
+    if (stj!=='ok' && stj!=='swap'){
+      weak.push(ATOMS[j].id + (stj==='again'?'（待重学）':stj==='doing'?'（做到一半）':''));
+    }
+  }
+
+  var h='<div class="sumwrap"><h1>M0 走完了 ' + pass + ' / ' + total + '</h1>' +
+    '<div class="grid6s">' + cells + '</div>' +
+    '<div class="verdict ' + (pass===total?'pass':'fail') + '">' +
+      (pass===total
+        ? '<b>M0 过了。</b>六个考点都拿下。下一个模块是 M1（浴缸：存量与流量），还没接进来。'
+        : (pass===0
+            ? '<b>六个考点都还没开始。</b>一次只走一个考点，从 S-01 进去就行。'
+            : '<b>还没过。</b>还没拿下：' + weak.join('、') + '。<br>' + (anon>0?'标了待重学的，下次先补它。':'剩下的接着走完就行。'))) +
+    '</div>' +
+    '<p class="sub" style="margin-top:14px;font-size:12.5px;color:#8C938E">掌握度按「一次答对 / 换问法才过 / 两次没过」三种结果算，不看分数，也不看做了多少题。</p></div>';
+  $B.innerHTML=h; $B.scrollTop=0;
+  $D.innerHTML = dz('这一模块在整条线上', 'M0 是入口，没有前置。M1 起每个模块都有前置模块。') +
+    dz('存档', 'localStorage 键名 <code>sysWb_m0_v1</code>，本机保存。');
+  setAct('<div class="grow"><div class="hint">回首页可以点任意考点复习，或从头再来。</div></div>' +
+    '<button class="btn p" data-act="home">返回 M0</button>');
+}
+
+/* ==================================================================
+   动作
+   ================================================================== */
+var ACT = {
+  home: function(){ renderHome(); },
+  open: function(b){ openAtom(b.getAttribute('data-a')); },
+  startQ: function(){ startQ(); },
+  next: function(){
+    if (V.i>=MAIN.length-1) renderAtomSum();
+    else { V.i++; V.retry[V.i]=false; renderQ(); }
+  },
+  swap: function(){ V.swapUsed[V.i]=true; renderQ(); },
+  again: function(){ V.retry[V.i]=true; renderQ(); },
+  opt: function(b){ pickOpt(b.getAttribute('data-k')); },
+  bopt: function(b){ pickBopt(parseInt(b.getAttribute('data-s'),10), b.getAttribute('data-k')); },
+  submit: function(){ submit(); },
+  backQ: function(){
+    if (V.i>0 && V.phase==='q'){ V.i--; renderQ(); }
+    else { renderTeach(); }
+  },
+  modsum: function(){ renderModSum(); },
+  reset: function(){
+    if (!confirm('清空本机 M0 的全部进度？这一步不能撤销。')) return;
+    SAVE={v:1, atoms:{}, cur:null}; writeSave(); renderHome();
+  }
+};
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]');
+  if (!b) return;
+  var a = b.getAttribute('data-act');
+  if (ACT[a]) { ACT[a](b); }
+});
+
+/* ---------- 启动 ---------- */
+function route(){
+  var h = (location.hash || '').replace('#','');
+  if (!h) return renderHome();
+  var p = h.split('/');
+  if (p[0] === 'modsum') return renderModSum();
+  if (!IDX[p[0]]) return renderHome();
+  openAtom(p[0]);
+  var t = p[1] || '';
+  if (t === 'q'){ startQ(); return; }
+  if (/^q[1-6]$/.test(t)){ startQ(); V.i = parseInt(t.slice(1),10)-1; renderQ(); return; }
+  if (/^s[12]$/.test(t)){ startQ(); V.i = (t === 's1' ? 1 : 2); V.swapUsed[V.i] = true; renderQ(); return; }
+  if (t === 'sum'){ startQ(); for (var i=0;i<MAIN.length;i++) V.log[i]='ok'; renderAtomSum(); return; }
+}
+window.addEventListener('hashchange', route);
+loadSave();
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可点击原型 · 系统思维 M1（F-02 存量只能由流量改变）</title>
+<style>
+  :root{
+    --paper:#FAF9F6; --card:#fff;
+    --ink:#16211E; --ink-2:#3D4844; --ink-3:#6B7671;
+    --line:#DCD7CD; --soft:#EAE6DE; --tint:#F3F1EC;
+    --pri:#2F6F62; --pri-bg:#EAF2EF;
+    --ok:#2F7A4F; --ok-bg:#EDF6F0;
+    --bad:#B4483A; --bad-bg:#FDF5F3; --bad-line:#EBD3CE;
+    --mid:#B08127; --mid-bg:#FBF4E6; --mid-line:#EEDDBF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;}
+  .app{width:100%;max-width:460px;min-height:100vh;background:var(--paper);display:flex;flex-direction:column;position:relative;}
+
+  /* A 状态条 */
+  .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--soft);background:#FCFBF9;}
+  .bar .back{width:32px;height:32px;border:none;background:none;font-size:19px;color:var(--ink-3);cursor:pointer;padding:0;line-height:1;border-radius:8px;}
+  .bar .back:hover{background:var(--tint);}
+  .bar .mid{flex:1;min-width:0;}
+  .bar .t1{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar .t2{font-size:10.5px;color:var(--ink-3);margin-top:-3px;}
+  .dots{display:flex;gap:5px;align-items:center;}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#E4DFD6;display:block;transition:background .2s;}
+  .dots i.cur{background:var(--pri);}
+  .dots i.done{background:var(--ok);}
+  .dots i.swap{background:var(--mid);}
+  .dots i.fail{background:var(--bad);}
+
+  /* B 主区 */
+  .body{flex:1;overflow-y:auto;padding:16px 16px 8px;}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .tag{font-size:10.5px;color:var(--ink-2);background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1px 6px;}
+  .tag.pri{background:var(--pri-bg);border-color:#C7DDD6;color:var(--pri);}
+  .tag.mid{background:var(--mid-bg);border-color:var(--mid-line);color:#8A6418;}
+  .stem{font-size:15.5px;line-height:1.75;margin:0 0 14px;}
+  .fig{border:1px solid var(--soft);border-radius:9px;background:#FCFBF9;padding:6px;margin-bottom:14px;}
+  .fig svg{display:block;width:100%;height:auto;}
+
+  .opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+    border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:9px;
+    font-size:14.5px;color:var(--ink-2);background:#fff;min-height:54px;cursor:pointer;
+    font-family:inherit;line-height:1.6;transition:border-color .12s,background .12s;}
+  .opt:hover{border-color:#B9CEC7;}
+  .opt .k{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--line);
+    font-size:11.5px;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .opt.sel{border-color:var(--pri);background:var(--pri-bg);}
+  .opt.sel .k{border-color:var(--pri);background:var(--pri);color:#fff;}
+  .opt.right{border-color:var(--ok);background:var(--ok-bg);}
+  .opt.right .k{border-color:var(--ok);background:var(--ok);color:#fff;}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg);}
+  .opt.wrong .k{border-color:var(--bad);background:var(--bad);color:#fff;}
+  .opt[disabled]{cursor:default;}
+
+  /* 反馈 */
+  .fb{border-radius:10px;padding:13px 15px;margin:2px 0 6px;font-size:14px;line-height:1.7;}
+  .fb.ok{border:1px solid #CFE3D8;background:var(--ok-bg);}
+  .fb.ok .h{color:var(--ok);font-weight:700;font-size:13px;margin-bottom:5px;}
+  .fb.bad{border:1px solid var(--bad-line);background:var(--bad-bg);}
+  .fb.bad .h{color:var(--bad);font-weight:700;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .fb .etag{font-size:10.5px;background:var(--bad);color:#fff;border-radius:3px;padding:0 5px;font-weight:700;letter-spacing:.03em;}
+  .fb p{margin:0 0 8px;}
+  .fb p:last-child{margin-bottom:0;}
+  .fb .fix{background:#fff;border:1px solid var(--soft);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13.5px;}
+  .fb .fix b{color:var(--ok);}
+  .figreveal{margin:10px 0 2px;padding:6px;border:1px solid var(--soft);border-radius:9px;background:#FCFBF9;}
+  .figreveal svg{display:block;width:100%;height:auto;}
+  .figreveal p{margin:4px 2px 0;font-size:10.5px;color:var(--ink-3);line-height:1.5;}
+  .fig figcaption{font-size:10.5px;color:var(--ink-3);padding:5px 6px 1px;line-height:1.5;}
+  .probe{font-size:12.5px;color:var(--ink-3);border-top:1px dashed var(--bad-line);padding-top:8px;margin-top:9px;}
+
+  /* 回看演示 */
+  .demo{border:1px solid var(--mid-line);background:var(--mid-bg);border-radius:10px;padding:13px 15px;margin:6px 0;}
+  .demo .h{font-size:12.5px;font-weight:700;color:#8A6418;margin-bottom:7px;}
+  .demo p{margin:0;font-size:13.5px;color:#6B4E16;line-height:1.7;}
+
+  /* C 操作条 */
+  .act{padding:12px 16px 16px;border-top:1px solid var(--soft);background:#FCFBF9;}
+  .act .hint{font-size:11.5px;color:var(--ink-3);margin-bottom:8px;line-height:1.5;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:50px;
+    border-radius:10px;border:1px solid transparent;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:opacity .12s,transform .06s;}
+  .btn:active{transform:translateY(1px);}
+  .btn.p{background:var(--pri);color:#fff;}
+  .btn.p:disabled{background:#D8D3C9;color:#fff;cursor:default;}
+  .btn.g{background:#fff;border-color:var(--line);color:var(--ink-2);}
+  .btn.w{background:var(--mid);color:#fff;}
+
+  /* 封面 / 小结 */
+  .cover{padding:26px 4px 10px;}
+  .cover h1{font-family:"Songti SC",Georgia,serif;font-size:24px;line-height:1.4;margin:0 0 10px;}
+  .cover .sub{font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:0 0 16px;}
+  .rules{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 16px;margin-bottom:14px;}
+  .rules .h{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.06em;margin-bottom:8px;}
+  .rules ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.75;}
+  .rules li{margin-bottom:5px;}
+  .sum{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;margin-bottom:14px;}
+  .sum .row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--soft);font-size:14px;}
+  .sum .row:last-child{border-bottom:none;}
+  .sum .row b{font-family:Georgia,serif;font-size:18px;}
+  .sum .row span{color:var(--ink-3);font-size:13px;}
+  .verdict{margin:14px 0 0;padding:12px 14px;border-radius:9px;font-size:13.5px;line-height:1.7;}
+  .verdict.pass{background:var(--ok-bg);border:1px solid #CFE3D8;color:#1F5A38;}
+  .verdict.fail{background:var(--mid-bg);border:1px solid var(--mid-line);color:#6B4E16;}
+  .foot{font-size:11.5px;color:#A39C90;line-height:1.7;padding:4px 16px 20px;text-align:center;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="bar">
+    <button class="back" id="back" title="返回">←</button>
+    <div class="mid"><div class="t1" id="t1">系统思维 · M1</div><div class="t2" id="t2">F-02 存量只能由流量改变</div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="body" id="body"></div>
+
+  <div class="act" id="act"></div>
+</div>
+
+<script>
+/* ============ 数据：F-02 一个知识点的六阶主簇 + 六个换问法变体 ============ */
+var SVG_SLOPE = '<svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="140" x2="380" y2="140"/><line x1="40" y1="140" x2="40" y2="24"/></g><path d="M40,128 L380,36" stroke="#2F6F62" stroke-width="2.4" fill="none"/><circle cx="210" cy="82" r="4" fill="#16211E"/><g stroke="#B4483A" stroke-width="1.2" stroke-dasharray="5 4"><line x1="210" y1="82" x2="300" y2="82"/><line x1="210" y1="82" x2="210" y2="140"/></g><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="380" y="156" text-anchor="end">时间</text><text x="40" y="18">水位</text><text x="306" y="78" fill="#B4483A">斜率 = ？</text><text x="52" y="112" fill="#2F6F62">进水 40 / 出水 25</text><text x="52" y="130" fill="#3D4844">当前 300 升</text></g></svg>';
+var SVG_STEP = '<svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="124" x2="380" y2="124"/><line x1="40" y1="124" x2="40" y2="24"/></g><path d="M40,110 L110,110 L110,86 L180,86 L180,66 L250,66 L250,48 L320,48 L320,38 L380,38" stroke="#2F6F62" stroke-width="2.2" fill="none"/><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="380" y="140" text-anchor="end">时间（小时）</text><text x="40" y="18">已确认人数</text><text x="118" y="104">12</text><text x="256" y="64">16</text></g></svg>';
+var SVG_CURVE = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="132" x2="380" y2="132"/><line x1="40" y1="132" x2="40" y2="22"/></g><path d="M40,38 L170,88 L380,146" stroke="#2F6F62" stroke-width="2.4" fill="none"/><g stroke="#B4483A" stroke-width="1.2" stroke-dasharray="4 4"><line x1="170" y1="22" x2="170" y2="132"/></g><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="174" y="32" fill="#B4483A">第 5 天</text><text x="380" y="148" text-anchor="end">天</text><text x="46" y="34">库存</text><text x="52" y="116" fill="#2F6F62">净 −60</text></g></svg>';
+var SVG_FLOOR = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="库存曲线一路下滑，在 500 那条水平线上穿过">'
++ '<g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="134" x2="380" y2="134"/><line x1="40" y1="134" x2="40" y2="22"/></g>'
++ '<g stroke="#3D4844" stroke-width="1" stroke-dasharray="3 3"><line x1="40" y1="96" x2="380" y2="96"/></g>'
++ '<path d="M40,34 L380,134" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<circle cx="251" cy="96" r="4.6" fill="#FCFBF9" stroke="#3D4844" stroke-width="1.8"/>'
++ '<g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671">'
++ '<text x="32" y="38" text-anchor="end">1800</text>'
++ '<text x="32" y="100" text-anchor="end">500</text>'
++ '<text x="46" y="18">库存</text>'
++ '<text x="380" y="150" text-anchor="end">时间（天）</text>'
++ '<text x="259" y="88" font-size="10.5">规则在这里生效</text>'
++ '</g></svg>';
+var SVG_FLOOR_REVEAL = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条库存曲线：原规则继续下坠，加保底后在 500 处停住">'
++ '<g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="134" x2="380" y2="134"/><line x1="40" y1="134" x2="40" y2="22"/></g>'
++ '<g stroke="#3D4844" stroke-width="1" stroke-dasharray="3 3"><line x1="40" y1="96" x2="380" y2="96"/></g>'
++ '<path d="M40,34 L251,96 L380,134" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<path d="M251,96 L380,96" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<circle cx="251" cy="96" r="4.2" fill="#FCFBF9" stroke="#3D4844" stroke-width="1.8"/>'
++ '<g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671">'
++ '<text x="32" y="38" text-anchor="end">1800</text>'
++ '<text x="32" y="100" text-anchor="end">500</text>'
++ '<text x="46" y="18">库存</text>'
++ '<text x="380" y="150" text-anchor="end">时间（天）</text>'
++ '<text x="258" y="124" font-size="10.5">继续下坠</text>'
++ '<text x="378" y="88" font-size="10.5" text-anchor="end">净流量 0，停住</text>'
++ '</g></svg>';
+var SVG_BATCH = '<svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="124" x2="380" y2="124"/><line x1="40" y1="124" x2="40" y2="24"/></g><path d="M40,110 L380,110" stroke="#A8A29A" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/><path d="M40,96 C 90,70 120,118 170,74 C 220,40 250,110 300,68 C 340,44 360,96 380,72" stroke="#2F6F62" stroke-width="2.4" fill="none"/><g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671"><text x="380" y="140" text-anchor="end">时间</text><text x="46" y="34">剩余量</text><text x="300" y="120" fill="#8C8478">一次出餐</text><text x="150" y="60" fill="#2F6F62">分批出餐</text></g></svg>';
+
+var ITEMS = [
+  /* ---------- L0 ---------- */
+  {
+    id:'F-02-Q1', level:'L0 识别', rep:'B 图形', kind:'main',
+    stem:'下图是一个水槽的水位记录：进水 40 升/分，出水 25 升/分，当前水位 300 升。曲线的斜率由什么决定？',
+    fig:SVG_SLOPE,
+    opts:[{k:'A',t:'当前水位 300 升——水位越高，涨得越快'},{k:'B',t:'进水 40 与出水 25 的差，即净流量 15 升/分'},{k:'C',t:'进水 40 升/分本身'},{k:'D',t:'已经流过去的时间'}],
+    ans:'B',
+    why:{A:{tag:'E1',t:'你把"位置"当成了"速度"。水位换成 30 升，斜率一点不变。'},
+         C:{tag:'E6',t:'只看流入、不看流出。任何斜率都要先算净流量。'},
+         D:{tag:'E2',t:'时间是累积的度量，不是原因。它只决定你沿直线走了多远。'}},
+    fix:'斜率 = 净流量 = 40 − 25 = 15 升/分。<b>存量大小决定"在哪儿"，净流量决定"走多快"。</b>',
+    probe:'如果水位从 300 改成 30，斜率会变吗？——不会。答"会变慢"的人，还在用存量大小推速度。',
+    swapId:'F-02-X1'
+  },
+  {
+    id:'F-02-X1', level:'L0 识别', rep:'A 语言', kind:'swap',
+    stem:'另一个水槽：进水 30 升/分，出水 45 升/分，当前水位 600 升。这个水位正在以多快的速度变化？',
+    opts:[{k:'A',t:'每小时下降 15 升'},{k:'B',t:'每小时下降 45 升，因为出水就是水的流出速度'},{k:'C',t:'每小时上升 15 升，因为还有进水在补'},{k:'D',t:'每小时下降 30 升，两个速率相加'}],
+    ans:'A',
+    why:{B:{tag:'E6',t:'只看出水、忘了进水。净流量是两条流相减的结果。'},
+         C:{tag:'E1',t:'符号反了。进水 30 小于出水 45，合起来是净流出。'},
+         D:{tag:'E1',t:'净流量是相减，不是相加。相加会把"一边进一边出"算成双倍流失。'}},
+    fix:'斜率只看净流量：30 − 45 = −15。<b>存量大小决定能撑 40 分钟，不决定降得快慢。</b>',
+    probe:'600 ÷ 15 = 40 分钟见底。存量只影响"还有多久"，不影响"多快"。'
+  },
+
+  /* ---------- L1 ---------- */
+  {
+    id:'F-02-Q2', level:'L1 还原', rep:'A 语言', kind:'main',
+    stem:'班主任下午 3 点发通知，到晚上 8 点有 12 位家长回复"收到"，另有 8 位没回。班主任说："12 个人确认了，这事落实了。"<br>下面哪一个拆分是对的？',
+    opts:[{k:'A',t:'存量＝已确认 12 人；流量＝每小时约 2.4 人；总人数 20 是目标值'},{k:'B',t:'存量＝20 人（全班）；流量＝12 人'},{k:'C',t:'存量＝12 人；没有流量了，因为已经有 12 个了'},{k:'D',t:'存量＝8 人（未回）；流量＝12 人'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'20 是目标值，不是当前存量。存量必须是"此刻有多少"。'},
+         C:{tag:'E5',t:'这正是班主任的错：把一张快照当成了终局。确认还在继续流入。'},
+         D:{tag:'E1',t:'8 是缺口，不是存量。缺口要由"目标 − 当前"算出来。'}},
+    fix:'存量＝12 人，流量≈2.4 人/小时，目标 20 人。<b>"已经 12 个"是快照，"还会不会涨"要看流量。</b>',
+    probe:'若 8 点后每小时还有 2 人确认，夜里 12 点才齐。不做任何动作，事情会在半夜"落实"。',
+    swapId:'F-02-X2'
+  },
+  {
+    id:'F-02-X2', level:'L1 还原', rep:'B 图形', kind:'swap',
+    stem:'下图是家长群"已确认人数"随时间的记录。哪一段表示"流量"？',
+    fig:SVG_STEP,
+    opts:[{k:'A',t:'每个台阶的高度，比如从 12 涨到 16 那一段'},{k:'B',t:'最后那个平台，说明没人再回复了'},{k:'C',t:'纵轴的总高度（20 人）'},{k:'D',t:'横轴的总时长（5 小时）'}],
+    ans:'A',
+    why:{B:{tag:'E4',t:'平台是流量归零的结果，不是流量本身。'},
+         C:{tag:'E1',t:'总高度是存量上限，不是流量。'},
+         D:{tag:'E2',t:'时长是观察窗口，不描述"每小时进来多少"。'}},
+    fix:'台阶的<b>高度</b>才是流量（这一小时新增几人）；平台说明流量为 0。<b>存量的变化量除以时间，才是流量。</b>',
+    probe:'如果台阶越来越高，说明什么？——流入在加速，而总人数不变时你不会察觉。'
+  },
+
+  /* ---------- L2 ---------- */
+  {
+    id:'F-02-Q3', level:'L2 预测', rep:'C 曲线', kind:'main',
+    stem:'生鲜仓：进货 200 箱/天，出货 260 箱/天，当前 1800 箱。第 5 天起进货降到 150 箱/天，出货不变。<br>第 5 天到第 10 天，库存曲线是什么形状？',
+    fig:SVG_CURVE,
+    opts:[{k:'A',t:'前段缓降，第 5 天起转为更陡的直线下降'},{k:'B',t:'第 5 天垂直下落一段，之后恢复缓降'},{k:'C',t:'全程同一条直线，斜率不变'},{k:'D',t:'第 5 天起变成水平线，因为进货减少了'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'进货减少是速率变化，存量不会跳。'},
+         C:{tag:'E2',t:'漏掉第 5 天这个断点。参数一改，斜率必改。'},
+         D:{tag:'E1',t:'150 与 260 之间还差 110，不是相等。'}},
+    fix:'前段净 −60/天，之后净 −110/天。斜率变了但曲线连续。<b>存量能拐弯，不能跳崖。</b>',
+    probe:'按这个速度，第 5 天剩 1560，约 14 天后见底，即第 19 天左右。',
+    swapId:'F-02-X3'
+  },
+  {
+    id:'F-02-X3', level:'L2 预测', rep:'A 语言', kind:'swap',
+    stem:'同一个生鲜仓（1800 箱，进货 200、出货 260）。第 5 天起进货改成 150。除此之外什么都不变。<br>第 5 天之后，库存每天净减多少？',
+    opts:[{k:'A',t:'每天 110 箱'},{k:'B',t:'每天 60 箱，和之前一样'},{k:'C',t:'每天 150 箱，因为进货停了'},{k:'D',t:'每天 410 箱，两个数相加'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'你沿用了旧参数。第 5 天起进货是 150，不是 200。'},
+         C:{tag:'E1',t:'150 是进货量，不是净流量。还要减去出货 260。'},
+         D:{tag:'E1',t:'净流量是相减，不是相加。'}},
+    fix:'260 − 150 = 110。<b>换一种问法问同一件事：曲线的斜率，就是每天的这个数。</b>',
+    probe:'算对了这个数，曲线形状就不用背了——它必然是斜率为 −110 的直线。'
+  },
+
+  /* ---------- L3 ---------- */
+  {
+    id:'F-02-Q4', level:'L3 反事实', rep:'B 图形', kind:'main',
+    stem:'还是那个仓。原来出货恒定 260；现在加一条规则：<strong>库存低于 500 箱时，出货自动降到 150</strong>。进货仍是 150/天。<br>只改这一条，曲线会怎样？',
+    fig:SVG_FLOOR,
+    figcap:'图上只有<strong>当前规则</strong>下的走势。500 线以下那条曲线怎么走——故意没画，这是要你推的部分。',
+    opts:[{k:'A',t:'库存接近 500 时出现拐点，之后变平，不再坠到底'},{k:'B',t:'没有变化，因为进货和出货的差没变'},{k:'C',t:'整条曲线变陡，因为出货被限制了'},{k:'D',t:'库存回升到 1800，因为出货变少了'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'出货被规则改了，净流量必然变。'},
+         C:{tag:'E1',t:'出货变小＝净流出变慢＝曲线变缓，方向反了。'},
+         D:{tag:'E1',t:'150 出货 ＝ 150 进货，库存只是停住，回不去。'}},
+    fix:'库存降到 500 时，出货 150 正好等于进货 150，净流量归零，曲线折平。<b>关键不是"出货变少"，是"净流量归零"。</b>',
+    reveal:SVG_FLOOR_REVEAL,
+    probe:'若保底规则改成"低于 500 时出货降到 100"，曲线会缓慢回升到 500 以上再回落——这就是上下阈值带来的振荡。',
+    swapId:'F-02-X4'
+  },
+  {
+    id:'F-02-X4', level:'L3 反事实', rep:'D 反例', kind:'swap',
+    stem:'同一个仓、同一条保底规则（低于 500 时出货降到 150）。下面哪一个改动，<strong>不会</strong>让曲线在 500 处折平？',
+    opts:[{k:'A',t:'把进货从 150 提到 300'},{k:'B',t:'把保底阈值从 500 提到 600'},{k:'C',t:'把保底时的出货从 150 降到 120'},{k:'D',t:'把出货从 260 降到 200（不加保底）'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'阈值变了，拐点位置会移到 600，但仍然会折平。'},
+         C:{tag:'E2',t:'出货 120 < 进货 150，净流入 +30，曲线会回升——问题变了，不是"不折平"。'},
+         D:{tag:'E1',t:'出货 200 恒大于进货 150，没有保底就一路向下，确实不会折平。'}},
+    fix:'进货提到 300 后，净流入 +150，库存根本不会降到 500，保底规则永远不触发。<b>规则没生效，不是因为规则错了，是因为前提没被满足。</b>',
+    probe:'这也是一种"改了个参数，问题消失"的假象：问题没解决，是被绕过了。'
+  },
+
+  /* ---------- L4 ---------- */
+  {
+    id:'F-02-Q5', level:'L4 诊断', rep:'D 反例', kind:'main',
+    stem:'驿站站长说："每天入库 800 件、出库 780 件，运行很稳，但货架越来越满。是不是货架太小？"<br>甲：包裹变多了，换个大货架。<br>乙：每天多 20 件，一个月多 600 件，是净流入。<br>丙：客户取件太慢，得催。<br>谁指对了结构？',
+    opts:[{k:'A',t:'甲：容量不够，扩容最直接'},{k:'B',t:'乙：净流入每天 +20，扩容只推迟爆仓'},{k:'C',t:'丙：出库慢，所以积压'},{k:'D',t:'三个人各对一部分，要一起做'}],
+    ans:'B',
+    why:{A:{tag:'E1',t:'扩容是加大存量上限，不改变每天 +20。'},
+         C:{tag:'E3',t:'"客户太慢"是归因于人，而净差是已给数字算出来的。'},
+         D:{tag:'E6',t:'甲和乙的结论互斥：一个是容量问题，一个是净流量问题。'}},
+    fix:'净流入 +20/天，一个月 600 件。<b>扩容买的是时间，不是解决。</b>真正要动的是入库或出库其中一条流。',
+    probe:'货架扩到两倍，多少天后又满？——多出的容量 ÷ 20。这个数会让你重新考虑"扩容"这件事。',
+    swapId:'F-02-X5'
+  },
+  {
+    id:'F-02-X5', level:'L4 诊断', rep:'A 语言', kind:'swap',
+    stem:'学校食堂每天剩饭 120 公斤，采购说"少买点就行"，厨师长说"学生挑食"，校长说"出餐一次做完，剩了也没法收"。<br>三个人的说法里，哪一个指向了可以改的<strong>结构</strong>？',
+    opts:[{k:'A',t:'校长：出餐方式决定了"已做好的存量"有多大'},{k:'B',t:'采购：少买就能少剩'},{k:'C',t:'厨师长：学生挑食是根因'},{k:'D',t:'都不是，剩饭是文化问题'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'少买是改采购量，但"一次做完"这个结构不变，剩饭照旧。'},
+         C:{tag:'E3',t:'归因于人就餐偏好，且无法干预。'},
+         D:{tag:'E5',t:'"文化问题"是放弃定位的说法。'}},
+    fix:'"一次出餐"制造了一个巨大的已做好的存量，它一旦形成就只能变成剩饭。<b>改出餐批次，比改采购量有效得多。</b>',
+    probe:'注意这和上一题是同一结构：都有人想把"存量太大"用"少进一点"解决。'
+  },
+
+  /* ---------- L5 ---------- */
+  {
+    id:'F-02-Q6', level:'L5 设计', rep:'A 语言', kind:'main',
+    stem:'食堂剩饭要两周内从 120 公斤降到 60 公斤以下。约束：不减分量、不涨价、不换供应商，只能动流量。<br>哪个方案最可能成立？',
+    opts:[{k:'A',t:'分三批出餐（先出 60%，看消耗再补），接受后段排队或个别菜品售罄'},{k:'B',t:'把每份分量减 30%，学生不够再免费加'},{k:'C',t:'换一家净菜供应商，减少损耗'},{k:'D',t:'贴标语倡导光盘，班会上做宣传'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'题面明令不许减分量。这是在绕开约束。'},
+         C:{tag:'E3',t:'换供应商被禁止，且它动的是采购环节，不改"一次做完"的结构。'},
+         D:{tag:'E3',t:'宣传改的是人的行为，不改变任何流量；且效果无法在两周内稳定出现。'}},
+    fix:'分批出餐把"已做好的存量"从 100% 压到 60%，补做这条流量变快，剩饭上限立刻下降。<b>代价必须一起说：后段排队、个别菜品售罄。</b>',
+    probe:'答不出代价的方案，在纸上是完美的，在食堂里会出事。',
+    swapId:'F-02-X6'
+  },
+  {
+    id:'F-02-X6', level:'L5 设计', rep:'C 曲线', kind:'swap',
+    stem:'下图是两种出餐方式下"台面剩余量"的记录。哪一条对应"分批出餐"？',
+    fig:SVG_BATCH,
+    opts:[{k:'A',t:'起伏那条：剩余量低位波动，随时补'},{k:'B',t:'平直那条：一直保持高位，比较稳定'},{k:'C',t:'两条都是，取决于菜品'},{k:'D',t:'看不出来，需要更多数据'}],
+    ans:'A',
+    why:{B:{tag:'E5',t:'"稳定"在这里是坏事：它稳定地维持着高剩余。'},
+         C:{tag:'E6',t:'题面已限定两种方式，必须二选一。'},
+         D:{tag:'E2',t:'曲线形态已经给出足够信息：一条高且平，一条低且波动。'}},
+    fix:'分批出餐让剩余量<strong>低位波动</strong>——波动是正常的，高位平直才是浪费。<b>这里"稳定"是个陷阱词。</b>',
+    probe:'同一句话在不同系统里含义相反：库存稳定是好事，剩饭稳定是坏事。'
+  }
+];
+
+var MAP = {};
+ITEMS.forEach(function(it){ MAP[it.id] = it; });
+
+var MAIN = ITEMS.filter(function(i){ return i.kind === 'main'; });
+
+/* ============ 状态 ============ */
+var st = { i:0, phase:'cover', sel:null, tried:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+
+var elBody = document.getElementById('body');
+var elAct  = document.getElementById('act');
+var elDots = document.getElementById('dots');
+var elT1   = document.getElementById('t1');
+var elT2   = document.getElementById('t2');
+var elBack = document.getElementById('back');
+
+function esc(s){ return s; }
+
+/* ---------- 进度点 ---------- */
+function drawDots(){
+  var h = '';
+  for (var k=0;k<MAIN.length;k++){
+    var cls = '';
+    if (st.log[k] === 'ok') cls = 'done';
+    else if (st.log[k] === 'swap') cls = 'swap';
+    else if (st.log[k] === 'again') cls = 'fail';
+    else if (k === st.i && st.phase !== 'cover' && st.phase !== 'summary') cls = 'cur';
+    h += '<i class="'+cls+'"></i>';
+  }
+  elDots.innerHTML = h;
+}
+
+/* ---------- 封面 ---------- */
+function renderCover(){
+  st.phase = 'cover';
+  elT1.textContent = '系统思维 · M1';
+  elT2.textContent = 'F-02 存量只能由流量改变';
+  elBody.innerHTML =
+    '<div class="cover">' +
+      '<h1>可点击原型<br>只跑一条链</h1>' +
+      '<p class="sub">这一个原型只验证一件事：<strong>答错之后，学生能不能被带着走到"真的懂了"</strong>。所以它只装了 1 个知识点、6 道题，全部取自 M1 的 F-02。</p>' +
+      '<div class="rules"><div class="h">你会遇到的规则</div><ul>' +
+        '<li>答对 → 直接进下一阶。</li>' +
+        '<li>答错 → 告诉你错在哪，然后<strong>只有一条路</strong>：换个问法，同一知识点、换一种表征。</li>' +
+        '<li>换问法还错 → 拉回演示看一眼，再重做，选项顺序会变。</li>' +
+        '<li>全站没有"跳过""下一题""看答案"。</li>' +
+      '</ul></div>' +
+      '<p class="sub" style="font-size:12.5px;color:#6B7671;">六道题对应 L0 识别 → L1 还原 → L2 预测 → L3 反事实 → L4 诊断 → L5 设计。做完全部约 6 分钟。</p>' +
+    '</div>';
+  elAct.innerHTML = '<button class="btn p" id="start">开始（6 道题）</button>';
+  document.getElementById('start').onclick = function(){ st.i = 0; renderQ(); };
+  drawDots();
+}
+
+/* ---------- 取当前要显示的题 ---------- */
+function currentItem(){
+  var m = MAIN[st.i];
+  if (!m) return null;
+  if (st.swapUsed[st.i] && !st.retry[st.i]) return MAP[m.swapId];
+  if (st.retry[st.i]) return MAP[m.swapId];
+  return m;
+}
+
+/* ---------- 渲染题目 ---------- */
+function renderQ(){
+  st.phase = 'q';
+  st.sel = null;
+  var m = MAIN[st.i];
+  var it = currentItem();
+  var isSwap = (it.kind === 'swap');
+
+  elT1.textContent = '第 ' + (st.i+1) + ' / ' + MAIN.length + ' 题';
+  elT2.textContent = 'F-02 存量只能由流量改变';
+
+  var tags = '<span class="tag pri">' + it.level + '</span><span class="tag">' + it.rep + '</span>';
+  if (isSwap) tags += '<span class="tag mid">换个问法</span>';
+
+  var html = '<div class="meta">' + tags + '</div>';
+  html += '<p class="stem">' + it.stem + '</p>';
+  if (it.fig) html += '<div class="fig">' + it.fig + (it.figcap ? '<figcaption>'+it.figcap+'</figcaption>' : '') + '</div>';
+
+  html += '<div id="opts">';
+  var order = st.retry[st.i] ? shuffle(it.opts) : it.opts;
+  order.forEach(function(o){
+    html += '<button class="opt" data-k="'+o.k+'"><span class="k">'+o.k+'</span><span>'+o.t+'</span></button>';
+  });
+  html += '</div><div id="fb"></div>';
+
+  elBody.innerHTML = html;
+  elBody.scrollTop = 0;
+
+  var btns = elBody.querySelectorAll('.opt');
+  for (var k=0;k<btns.length;k++){
+    btns[k].onclick = function(){ pick(this.getAttribute('data-k')); };
+  }
+
+  elAct.innerHTML = '<button class="btn p" id="submit" disabled>提交答案</button>';
+  document.getElementById('submit').onclick = submit;
+  drawDots();
+}
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var k=a.length-1;k>0;k--){ var j = Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; }
+  return a;
+}
+
+function pick(k){
+  if (st.phase !== 'q') return;
+  st.sel = k;
+  var btns = elBody.querySelectorAll('.opt');
+  for (var i=0;i<btns.length;i++){
+    if (btns[i].getAttribute('data-k') === k) btns[i].classList.add('sel');
+    else btns[i].classList.remove('sel');
+  }
+  document.getElementById('submit').disabled = false;
+}
+
+/* ---------- 提交 ---------- */
+function submit(){
+  if (st.phase !== 'q' || !st.sel) return;
+  st.phase = 'fb';
+  var m = MAIN[st.i];
+  var it = currentItem();
+  var ok = (st.sel === it.ans);
+  var btns = elBody.querySelectorAll('.opt');
+  for (var i=0;i<btns.length;i++){
+    var k = btns[i].getAttribute('data-k');
+    btns[i].disabled = true;
+    if (k === it.ans) btns[i].classList.add('right');
+    else if (k === st.sel) btns[i].classList.add('wrong');
+    btns[i].classList.remove('sel');
+  }
+  document.getElementById('submit').disabled = true;
+
+  var fb = document.getElementById('fb');
+
+  if (ok){
+    st.log[st.i] = (it.kind === 'swap') ? 'swap' : 'ok';
+    fb.innerHTML = '<div class="fb ok"><div class="h">答对了</div><p>' + it.fix + '</p>' +
+      (it.reveal ? '<div class="figreveal">' + it.reveal + '<p>两条线同色同粗细——位置是唯一的答案。</p></div>' : '') +
+      '<p class="probe" style="border-color:#CFE3D8;color:#3D5F4C;">' + it.probe + '</p></div>';
+    var last = (st.i === MAIN.length - 1);
+    elAct.innerHTML = '<button class="btn p" id="next">' + (last ? '看结果' : '下一题') + '</button>';
+    document.getElementById('next').onclick = function(){
+      if (last) renderSummary();
+      else { st.i++; st.retry[st.i]=false; renderQ(); }
+    };
+    drawDots();
+    return;
+  }
+
+  /* 答错：诊断 */
+  var w = it.why[st.sel] || {tag:'E1', t:'这个选项与判据不符。'};
+  var fbHtml = '<div class="fb bad"><div class="h">没答对 <span class="etag">' + w.tag + '</span></div>' +
+    '<p>' + w.t + '</p>' +
+    '<div class="fix"><b>正确思路　</b>' + it.fix + '</div>' +
+    '<p class="probe">' + it.probe + '</p></div>';
+
+  var alreadySwap = (it.kind === 'swap');
+  var alreadyDemo = st.demoSeen[st.i];
+
+  if (!alreadySwap && !alreadyDemo){
+    fb.innerHTML = fbHtml;
+    elAct.innerHTML = '<div class="hint">答错不给"下一题"。唯一的路是换一种问法，把同一件事重问一次。</div><button class="btn w" id="swap">换个问法再来</button>';
+    document.getElementById('swap').onclick = function(){
+      st.swapUsed[st.i] = true;
+      renderQ();
+    };
+  } else if (alreadySwap && !alreadyDemo){
+    st.demoSeen[st.i] = true;
+    fb.innerHTML = fbHtml +
+      '<div class="demo"><div class="h">先回看一眼那个演示</div><p>进水与出水一相减，剩下的那个数就是水位变化的速度。把两个数拖到相等，曲线就趴平了——<strong>斜率不是水位，是水位背后的那个差。</strong></p></div>';
+    elAct.innerHTML = '<div class="hint">这一题不计入掌握。看完再重做一次，选项顺序会变。</div><button class="btn p" id="again">回来重做</button>';
+    document.getElementById('again').onclick = function(){ st.retry[st.i] = true; renderQ(); };
+  } else {
+    st.log[st.i] = 'again';
+    fb.innerHTML = fbHtml +
+      '<div class="demo"><div class="h">这个知识点先记在这里</div><p>两次都没过，系统不会放你过去，也不会让你卡死——它把这个知识点标成<strong>待重学</strong>，明天会以第三种表征再问你一次。</p></div>';
+    var last2 = (st.i === MAIN.length - 1);
+    elAct.innerHTML = '<button class="btn g" id="next2">' + (last2 ? '看结果' : '下一个知识点') + '</button>';
+    document.getElementById('next2').onclick = function(){
+      if (last2) renderSummary();
+      else { st.i++; renderQ(); }
+    };
+  }
+  drawDots();
+}
+
+/* ---------- 小结 ---------- */
+function renderSummary(){
+  st.phase = 'summary';
+  var ok=0, sw=0, again=0;
+  for (var k=0;k<MAIN.length;k++){
+    if (st.log[k]==='ok') ok++;
+    else if (st.log[k]==='swap') sw++;
+    else if (st.log[k]==='again') again++;
+  }
+  elT1.textContent = '结果';
+  elT2.textContent = 'F-02 存量只能由流量改变';
+  var pass = (again === 0);
+
+  var h = '<div class="cover"><h1>6 道题走完了</h1>' +
+    '<div class="sum">' +
+      '<div class="row"><span>一次答对</span><b>' + ok + ' / 6</b></div>' +
+      '<div class="row"><span>换了问法才过</span><b>' + sw + ' / 6</b></div>' +
+      '<div class="row"><span>两次未过（待重学）</span><b>' + again + ' / 6</b></div>' +
+    '</div>' +
+    '<div class="verdict ' + (pass?'pass':'fail') + '">' +
+      (pass
+        ? '<strong>通过。</strong>注意看第二行：换问法才过的题，恰恰是最该记的——它说明你第一次是靠某种特定的问法蒙对的。'
+        : '<strong>未通过。</strong>不是分数不够，是有知识点两次都没过。系统不会让你进 M2，明天会换第三种表征再问。') +
+    '</div>' +
+    '<p class="sub" style="margin-top:16px;font-size:12.5px;">这个原型只验证链路，不验证课程：题目只有 1 个知识点，没有首页、没有掌握度热力、没有章末测验。链路对了，再往里填内容。</p>' +
+    '</div>';
+
+  elBody.innerHTML = h;
+  elBody.scrollTop = 0;
+  elAct.innerHTML = '<button class="btn g" id="restart">从头再走一遍</button>';
+  document.getElementById('restart').onclick = function(){
+    st = { i:0, phase:'cover', sel:null, tried:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+    renderCover();
+  };
+  drawDots();
+}
+
+elBack.onclick = function(){
+  if (st.phase === 'cover' || st.phase === 'summary'){ renderCover(); return; }
+  if (st.i > 0){ st.i--; renderQ(); }
+  else renderCover();
+};
+
+renderCover();
+</script>
+</body>
+</html>

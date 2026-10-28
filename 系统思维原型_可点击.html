@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可点击原型 · 系统思维（F-02 / I-01 双 atom）</title>
+<style>
+  :root{
+    --paper:#FAF9F6; --card:#fff;
+    --ink:#16211E; --ink-2:#3D4844; --ink-3:#6B7671;
+    --line:#DCD7CD; --soft:#EAE6DE; --tint:#F3F1EC;
+    --pri:#2F6F62; --pri-bg:#EAF2EF;
+    --ok:#2F7A4F; --ok-bg:#EDF6F0;
+    --bad:#B4483A; --bad-bg:#FDF5F3; --bad-line:#EBD3CE;
+    --mid:#B08127; --mid-bg:#FBF4E6; --mid-line:#EEDDBF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;}
+  .app{width:100%;max-width:460px;min-height:100vh;background:var(--paper);display:flex;flex-direction:column;position:relative;}
+
+  /* A 状态条 */
+  .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--soft);background:#FCFBF9;}
+  .bar .back{width:32px;height:32px;border:none;background:none;font-size:19px;color:var(--ink-3);cursor:pointer;padding:0;line-height:1;border-radius:8px;}
+  .bar .back:hover{background:var(--tint);}
+  .bar .mid{flex:1;min-width:0;}
+  .bar .t1{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar .t2{font-size:10.5px;color:var(--ink-3);margin-top:-3px;}
+  .dots{display:flex;gap:5px;align-items:center;}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#E4DFD6;display:block;transition:background .2s;}
+  .dots i.cur{background:var(--pri);}
+  .dots i.done{background:var(--ok);}
+  .dots i.swap{background:var(--mid);}
+  .dots i.fail{background:var(--bad);}
+
+  /* B 主区 */
+  .body{flex:1;overflow-y:auto;padding:16px 16px 8px;}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .tag{font-size:10.5px;color:var(--ink-2);background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1px 6px;}
+  .tag.pri{background:var(--pri-bg);border-color:#C7DDD6;color:var(--pri);}
+  .tag.mid{background:var(--mid-bg);border-color:var(--mid-line);color:#8A6418;}
+  .stem{font-size:15.5px;line-height:1.75;margin:0 0 14px;}
+  .fig{border:1px solid var(--soft);border-radius:9px;background:#FCFBF9;padding:6px;margin-bottom:14px;}
+  .fig svg{display:block;width:100%;height:auto;}
+  .figreveal{margin:10px 0 2px;padding:6px;border:1px solid var(--soft);border-radius:9px;background:#FCFBF9;}
+  .figreveal svg{display:block;width:100%;height:auto;}
+  .figreveal p{margin:4px 2px 0;font-size:10.5px;color:var(--ink-3);line-height:1.5;}
+  .fig figcaption{font-size:10.5px;color:var(--ink-3);padding:5px 6px 1px;line-height:1.5;}
+
+  .opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+    border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:9px;
+    font-size:14.5px;color:var(--ink-2);background:#fff;min-height:54px;cursor:pointer;
+    font-family:inherit;line-height:1.6;transition:border-color .12s,background .12s;}
+  .opt:hover{border-color:#B9CEC7;}
+  .opt .k{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--line);
+    font-size:11.5px;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .opt.sel{border-color:var(--pri);background:var(--pri-bg);}
+  .opt.sel .k{border-color:var(--pri);background:var(--pri);color:#fff;}
+  .opt.right{border-color:var(--ok);background:var(--ok-bg);}
+  .opt.right .k{border-color:var(--ok);background:var(--ok);color:#fff;}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg);}
+  .opt.wrong .k{border-color:var(--bad);background:var(--bad);color:#fff;}
+  .opt[disabled]{cursor:default;}
+
+  /* 结构化作答题 */
+  .build{display:flex;flex-direction:column;gap:12px;margin-bottom:6px;}
+  .step{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 13px;}
+  .step.ok{border-color:#CFE3D8;background:#FBFDFC;}
+  .step.no{border-color:var(--bad-line);background:#FEFBFA;}
+  .sh{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:9px;display:flex;gap:7px;align-items:flex-start;line-height:1.5;}
+  .sh .sn{flex:0 0 18px;height:18px;border-radius:50%;background:var(--tint);border:1px solid var(--line);
+    font-size:10.5px;color:var(--ink-3);display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:3px;}
+  .bopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:8px;background:#fff;
+    padding:9px 11px;margin-bottom:7px;font-size:13.5px;color:var(--ink-2);font-family:inherit;line-height:1.55;cursor:pointer;
+    transition:border-color .12s,background .12s;}
+  .bopt:last-child{margin-bottom:0;}
+  .bopt:hover{border-color:#B9CEC7;}
+  .bopt.sel{border-color:var(--pri);background:var(--pri-bg);color:var(--ink);}
+  .bopt.right{border-color:var(--ok);background:var(--ok-bg);}
+  .bopt.wrong{border-color:var(--bad);background:var(--bad-bg);}
+  .bopt[disabled]{cursor:default;}
+  .snote{font-size:11px;color:var(--ink-3);margin:8px 0 0;}
+
+  /* 反馈 */
+  .fb{border-radius:10px;padding:13px 15px;margin:2px 0 6px;font-size:14px;line-height:1.7;}
+  .fb.ok{border:1px solid #CFE3D8;background:var(--ok-bg);}
+  .fb.ok .h{color:var(--ok);font-weight:700;font-size:13px;margin-bottom:5px;}
+  .fb.bad{border:1px solid var(--bad-line);background:var(--bad-bg);}
+  .fb.bad .h{color:var(--bad);font-weight:700;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .fb .etag{font-size:10.5px;background:var(--bad);color:#fff;border-radius:3px;padding:0 5px;font-weight:700;letter-spacing:.03em;}
+  .fb .step-tag{font-size:10.5px;background:#fff;border:1px solid var(--bad-line);color:var(--bad);border-radius:3px;padding:0 5px;font-weight:700;}
+  .fb p{margin:0 0 8px;}
+  .fb p:last-child{margin-bottom:0;}
+  .fb .fix{background:#fff;border:1px solid var(--soft);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13.5px;}
+  .fb .fix b{color:var(--ok);}
+  .probe{font-size:12.5px;color:var(--ink-3);border-top:1px dashed var(--bad-line);padding-top:8px;margin-top:9px;}
+
+  /* 回看演示 */
+  .demo{border:1px solid var(--mid-line);background:var(--mid-bg);border-radius:10px;padding:13px 15px;margin:6px 0;}
+  .demo .h{font-size:12.5px;font-weight:700;color:#8A6418;margin-bottom:7px;}
+  .demo p{margin:0;font-size:13.5px;color:#6B4E16;line-height:1.7;}
+  .win{display:flex;gap:6px;margin-bottom:9px;}
+  .win button{flex:1;height:32px;border:1px solid var(--mid-line);border-radius:7px;background:#fff;
+    font-family:inherit;font-size:12.5px;color:#8A6418;cursor:pointer;transition:background .12s,color .12s;}
+  .win button.on{background:var(--mid);color:#fff;border-color:var(--mid);}
+  .wchart{background:#fff;border:1px solid var(--mid-line);border-radius:8px;padding:6px 4px 2px;}
+  .wchart svg{display:block;width:100%;height:auto;}
+  .demo .wconc{margin:8px 0 0;font-size:13px;color:#6B4E16;line-height:1.65;min-height:46px;}
+  .demo .wfoot{margin:6px 0 0;font-size:11px;color:#96774A;line-height:1.55;}
+
+  /* C 操作条 */
+  .act{padding:12px 16px 16px;border-top:1px solid var(--soft);background:#FCFBF9;}
+  .act .hint{font-size:11.5px;color:var(--ink-3);margin-bottom:8px;line-height:1.5;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:50px;
+    border-radius:10px;border:1px solid transparent;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:opacity .12s,transform .06s;}
+  .btn:active{transform:translateY(1px);}
+  .btn.p{background:var(--pri);color:#fff;}
+  .btn.p:disabled{background:#D8D3C9;color:#fff;cursor:default;}
+  .btn.g{background:#fff;border-color:var(--line);color:var(--ink-2);}
+  .btn.w{background:var(--mid);color:#fff;}
+
+  /* 封面 / 小结 */
+  .cover{padding:26px 4px 10px;}
+  .cover h1{font-family:"Songti SC",Georgia,serif;font-size:24px;line-height:1.4;margin:0 0 10px;}
+  .cover .sub{font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:0 0 16px;}
+  .pick{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    padding:14px 15px;margin-bottom:10px;font-family:inherit;cursor:pointer;transition:border-color .12s;}
+  .pick:hover{border-color:#B9CEC7;}
+  .pk-mod{font-size:10.5px;color:var(--pri);font-weight:700;letter-spacing:.04em;margin-bottom:4px;}
+  .pk-mod.new{color:#8A6418;}
+  .pk-t{font-size:15px;font-weight:700;color:var(--ink);line-height:1.4;}
+  .pk-s{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.55;}
+  .rules{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 16px;margin:14px 0;}
+  .rules .h{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.06em;margin-bottom:8px;}
+  .rules ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.75;}
+  .rules li{margin-bottom:5px;}
+  .sum{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;margin-bottom:14px;}
+  .sum .row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--soft);font-size:14px;}
+  .sum .row:last-child{border-bottom:none;}
+  .sum .row b{font-family:Georgia,serif;font-size:18px;}
+  .sum .row span{color:var(--ink-3);font-size:13px;}
+  .verdict{margin:14px 0 0;padding:12px 14px;border-radius:9px;font-size:13.5px;line-height:1.7;}
+  .verdict.pass{background:var(--ok-bg);border:1px solid #CFE3D8;color:#1F5A38;}
+  .verdict.fail{background:var(--mid-bg);border:1px solid var(--mid-line);color:#6B4E16;}
+  .foot{font-size:11.5px;color:#A39C90;line-height:1.7;padding:4px 16px 20px;text-align:center;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="bar">
+    <button class="back" id="back" title="返回">←</button>
+    <div class="mid"><div class="t1" id="t1">系统思维 · 可点击原型</div><div class="t2" id="t2">选一个知识点</div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="body" id="body"></div>
+
+  <div class="act" id="act"></div>
+</div>
+
+<script>
+/* ==================================================================
+   F-02（M1）图形资源 —— 已验收，原样保留
+   ================================================================== */
+var SVG_SLOPE = '<svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="140" x2="380" y2="140"/><line x1="40" y1="140" x2="40" y2="24"/></g><path d="M40,128 L380,36" stroke="#2F6F62" stroke-width="2.4" fill="none"/><circle cx="210" cy="82" r="4" fill="#16211E"/><g stroke="#B4483A" stroke-width="1.2" stroke-dasharray="5 4"><line x1="210" y1="82" x2="300" y2="82"/><line x1="210" y1="82" x2="210" y2="140"/></g><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="380" y="156" text-anchor="end">时间</text><text x="40" y="18">水位</text><text x="306" y="78" fill="#B4483A">斜率 = ？</text><text x="52" y="112" fill="#2F6F62">进水 40 / 出水 25</text><text x="52" y="130" fill="#3D4844">当前 300 升</text></g></svg>';
+var SVG_STEP = '<svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="124" x2="380" y2="124"/><line x1="40" y1="124" x2="40" y2="24"/></g><path d="M40,110 L110,110 L110,86 L180,86 L180,66 L250,66 L250,48 L320,48 L320,38 L380,38" stroke="#2F6F62" stroke-width="2.2" fill="none"/><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="380" y="140" text-anchor="end">时间（小时）</text><text x="40" y="18">已确认人数</text><text x="118" y="104">12</text><text x="256" y="64">16</text></g></svg>';
+var SVG_CURVE = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="132" x2="380" y2="132"/><line x1="40" y1="132" x2="40" y2="22"/></g><path d="M40,38 L170,88 L380,146" stroke="#2F6F62" stroke-width="2.4" fill="none"/><g stroke="#B4483A" stroke-width="1.2" stroke-dasharray="4 4"><line x1="170" y1="22" x2="170" y2="132"/></g><g font-family="-apple-system,sans-serif" font-size="11.5" fill="#6B7671"><text x="174" y="32" fill="#B4483A">第 5 天</text><text x="380" y="148" text-anchor="end">天</text><text x="46" y="34">库存</text><text x="52" y="116" fill="#2F6F62">净 −60</text></g></svg>';
+var SVG_FLOOR = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="库存曲线一路下滑，在 500 那条水平线上穿过">'
++ '<g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="134" x2="380" y2="134"/><line x1="40" y1="134" x2="40" y2="22"/></g>'
++ '<g stroke="#3D4844" stroke-width="1" stroke-dasharray="3 3"><line x1="40" y1="96" x2="380" y2="96"/></g>'
++ '<path d="M40,34 L380,134" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<circle cx="251" cy="96" r="4.6" fill="#FCFBF9" stroke="#3D4844" stroke-width="1.8"/>'
++ '<g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671">'
++ '<text x="32" y="38" text-anchor="end">1800</text>'
++ '<text x="32" y="100" text-anchor="end">500</text>'
++ '<text x="46" y="18">库存</text>'
++ '<text x="380" y="150" text-anchor="end">时间（天）</text>'
++ '<text x="259" y="88" font-size="10.5">规则在这里生效</text>'
++ '</g></svg>';
+var SVG_FLOOR_REVEAL = '<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条库存曲线：原规则继续下坠，加保底后在 500 处停住">'
++ '<g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="134" x2="380" y2="134"/><line x1="40" y1="134" x2="40" y2="22"/></g>'
++ '<g stroke="#3D4844" stroke-width="1" stroke-dasharray="3 3"><line x1="40" y1="96" x2="380" y2="96"/></g>'
++ '<path d="M40,34 L251,96 L380,134" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<path d="M251,96 L380,96" stroke="#3D4844" stroke-width="2.2" fill="none"/>'
++ '<circle cx="251" cy="96" r="4.2" fill="#FCFBF9" stroke="#3D4844" stroke-width="1.8"/>'
++ '<g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671">'
++ '<text x="32" y="38" text-anchor="end">1800</text>'
++ '<text x="32" y="100" text-anchor="end">500</text>'
++ '<text x="46" y="18">库存</text>'
++ '<text x="380" y="150" text-anchor="end">时间（天）</text>'
++ '<text x="258" y="124" font-size="10.5">继续下坠</text>'
++ '<text x="378" y="88" font-size="10.5" text-anchor="end">净流量 0，停住</text>'
++ '</g></svg>';
+var SVG_BATCH = '<svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg"><g stroke="#DCD7CD" stroke-width="1.2"><line x1="40" y1="124" x2="380" y2="124"/><line x1="40" y1="124" x2="40" y2="24"/></g><path d="M40,110 L380,110" stroke="#A8A29A" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/><path d="M40,96 C 90,70 120,118 170,74 C 220,40 250,110 300,68 C 340,44 360,96 380,72" stroke="#2F6F62" stroke-width="2.4" fill="none"/><g font-family="-apple-system,sans-serif" font-size="11" fill="#6B7671"><text x="380" y="140" text-anchor="end">时间</text><text x="46" y="34">剩余量</text><text x="300" y="120" fill="#8C8478">一次出餐</text><text x="150" y="60" fill="#2F6F62">分批出餐</text></g></svg>';
+
+/* ==================================================================
+   I-01（M3）图形资源 —— 从 P0 文档搬入，marker id 全部加 i01 前缀
+   ================================================================== */
+var SVG_ICE = '<svg viewBox="0 0 440 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四层冰山剖面，从上到下编号一二三四">'
++ '<line x1="16" y1="52" x2="424" y2="52" stroke="#8CA6B4" stroke-width="1" stroke-dasharray="5 4"/>'
++ '<text x="20" y="45" font-size="9" fill="#7A8B93">水面：直接可见的部分到此为止</text>'
++ '<polygon points="210,14 230,14 244,52 260,92 282,136 300,178 140,178 158,136 180,92 198,52" fill="#EAF2EF" stroke="#2F6F62" stroke-width="1.6"/>'
++ '<g stroke="#2F6F62" stroke-width="1.2">'
++ '<line x1="198" y1="52" x2="244" y2="52"/><line x1="180" y1="92" x2="260" y2="92"/><line x1="158" y1="136" x2="282" y2="136"/></g>'
++ '<g font-family="-apple-system,sans-serif" font-size="10" fill="#2F6F62">'
++ '<circle cx="364" cy="34" r="11" fill="#fff" stroke="#2F6F62" stroke-width="1.3"/><text x="364" y="38" text-anchor="middle" font-weight="700">①</text>'
++ '<line x1="353" y1="34" x2="228" y2="34" stroke="#2F6F62" stroke-dasharray="3 3"/>'
++ '<circle cx="364" cy="72" r="11" fill="#fff" stroke="#2F6F62" stroke-width="1.3"/><text x="364" y="76" text-anchor="middle" font-weight="700">②</text>'
++ '<line x1="353" y1="72" x2="258" y2="72" stroke="#2F6F62" stroke-dasharray="3 3"/>'
++ '<circle cx="364" cy="114" r="11" fill="#fff" stroke="#2F6F62" stroke-width="1.3"/><text x="364" y="118" text-anchor="middle" font-weight="700">③</text>'
++ '<line x1="353" y1="114" x2="278" y2="114" stroke="#2F6F62" stroke-dasharray="3 3"/>'
++ '<circle cx="364" cy="157" r="11" fill="#fff" stroke="#2F6F62" stroke-width="1.3"/><text x="364" y="161" text-anchor="middle" font-weight="700">④</text>'
++ '<line x1="353" y1="157" x2="296" y2="157" stroke="#2F6F62" stroke-dasharray="3 3"/>'
++ '</g></svg>';
+
+var SVG_FOUR = '<svg viewBox="0 0 440 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种预测曲线：平缓、季度尖峰、单调上升、逐月下降">'
++ '<g font-family="-apple-system,sans-serif" font-size="10">'
++ '<g transform="translate(6,16)"><text x="0" y="0" font-weight="700" fill="#3D4844">A</text>'
++ '<line x1="10" y1="82" x2="196" y2="82" stroke="#DCD7CD" stroke-width="1"/><line x1="10" y1="82" x2="10" y2="10" stroke="#DCD7CD" stroke-width="1"/>'
++ '<path d="M14,58 L46,56 L78,57 L110,55 L142,56 L176,54" stroke="#2F6F62" stroke-width="2.2" fill="none"/></g>'
++ '<g transform="translate(228,16)"><text x="0" y="0" font-weight="700" fill="#3D4844">B</text>'
++ '<line x1="10" y1="82" x2="196" y2="82" stroke="#DCD7CD" stroke-width="1"/><line x1="10" y1="82" x2="10" y2="10" stroke="#DCD7CD" stroke-width="1"/>'
++ '<path d="M14,70 L26,68 L40,68 L48,26 L60,68 L72,67 L86,66 L94,24 L106,66 L118,65 L132,64 L140,22 L152,64 L166,63 L180,62 L188,20 L196,60" stroke="#2F6F62" stroke-width="2.2" fill="none"/></g>'
++ '<g transform="translate(6,120)"><text x="0" y="0" font-weight="700" fill="#3D4844">C</text>'
++ '<line x1="10" y1="82" x2="196" y2="82" stroke="#DCD7CD" stroke-width="1"/><line x1="10" y1="82" x2="10" y2="10" stroke="#DCD7CD" stroke-width="1"/>'
++ '<path d="M14,74 L46,66 L78,56 L110,44 L142,32 L176,20" stroke="#2F6F62" stroke-width="2.2" fill="none"/></g>'
++ '<g transform="translate(228,120)"><text x="0" y="0" font-weight="700" fill="#3D4844">D</text>'
++ '<line x1="10" y1="82" x2="196" y2="82" stroke="#DCD7CD" stroke-width="1"/><line x1="10" y1="82" x2="10" y2="10" stroke="#DCD7CD" stroke-width="1"/>'
++ '<path d="M14,22 L46,30 L78,42 L110,52 L142,64 L176,76" stroke="#2F6F62" stroke-width="2.2" fill="none"/></g>'
++ '<text x="6" y="210" fill="#6B7671" font-size="9.5">横轴＝第 19—24 个月</text>'
++ '</g></svg>';
+
+var SVG_LINK = '<svg viewBox="0 0 440 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="改动前与改动后的上报链路对比">'
++ '<g font-family="-apple-system,sans-serif" font-size="10">'
++ '<rect x="12" y="14" width="200" height="156" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="24" y="34" font-weight="700" fill="#2F6F62">改动前</text>'
++ '<rect x="24" y="44" width="76" height="24" rx="4" fill="#F3F1EC" stroke="#DCD7CD"/><text x="62" y="60" text-anchor="middle">季度冲量考核</text>'
++ '<rect x="24" y="84" width="76" height="24" rx="4" fill="#fff" stroke="#A8A29A"/><text x="62" y="100" text-anchor="middle">检修压单</text>'
++ '<rect x="24" y="124" width="76" height="24" rx="4" fill="#fff" stroke="#A8A29A"/><text x="62" y="140" text-anchor="middle">季末集中上报</text>'
++ '<g stroke="#2F6F62" stroke-width="1.4" fill="none">'
++ '<path d="M62,68 L62,84" marker-end="url(#i01a)"/><path d="M62,108 L62,124" marker-end="url(#i01a)"/></g>'
++ '<text x="112" y="86" font-size="9.5" fill="#6B7671">三个月</text>'
++ '<text x="112" y="102" font-size="9.5" fill="#6B7671">的单子</text>'
++ '<text x="112" y="118" font-size="9.5" fill="#6B7671">攒在一起</text>'
++ '<rect x="228" y="14" width="200" height="156" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="240" y="34" font-weight="700" fill="#2F6F62">改动后</text>'
++ '<rect x="240" y="44" width="76" height="24" rx="4" fill="#F3F1EC" stroke="#DCD7CD"/><text x="278" y="60" text-anchor="middle">按月均摊考核</text>'
++ '<rect x="240" y="84" width="76" height="24" rx="4" fill="#fff" stroke="#A8A29A"/><text x="278" y="100" text-anchor="middle">按到期日检修</text>'
++ '<rect x="240" y="124" width="76" height="24" rx="4" fill="#fff" stroke="#A8A29A"/><text x="278" y="140" text-anchor="middle">当月上报</text>'
++ '<g stroke="#2F6F62" stroke-width="1.4" fill="none">'
++ '<path d="M278,68 L278,84" marker-end="url(#i01b)"/><path d="M278,108 L278,124" marker-end="url(#i01b)"/></g>'
++ '<text x="328" y="90" font-size="9.5" fill="#6B7671">单子不再</text>'
++ '<text x="328" y="106" font-size="9.5" fill="#6B7671">跨月堆积</text>'
++ '<text x="328" y="122" font-size="9.5" fill="#6B7671">各月自行消化</text>'
++ '</g>'
++ '<defs>'
++ '<marker id="i01a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2F6F62"/></marker>'
++ '<marker id="i01b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2F6F62"/></marker>'
++ '</defs></svg>';
+
+var SVG_BOX4 = '<svg viewBox="0 0 440 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四个候选框，分别写着不同层次的描述">'
++ '<g font-family="-apple-system,sans-serif" font-size="10.5">'
++ '<rect x="12" y="12" width="204" height="70" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="24" y="30" font-weight="700" fill="#2F6F62">A</text><text x="40" y="30" fill="#3D4844">本月退货 47 单</text>'
++ '<text x="24" y="50" fill="#6B7671" font-size="9.5">退货单号、日期、金额齐全</text>'
++ '<text x="24" y="68" fill="#6B7671" font-size="9.5">这是这个月刚刚发生的</text>'
++ '<rect x="228" y="12" width="204" height="70" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="240" y="30" font-weight="700" fill="#2F6F62">B</text><text x="256" y="30" fill="#3D4844">连续 5 个月，退货集中在</text>'
++ '<text x="240" y="46" fill="#3D4844">周二到货的那一批</text>'
++ '<text x="240" y="64" fill="#6B7671" font-size="9.5">每次都是同一类商品</text>'
++ '<rect x="12" y="94" width="204" height="70" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="24" y="112" font-weight="700" fill="#2F6F62">C</text><text x="40" y="112" fill="#3D4844">到货按"先到先发"，周二的</text>'
++ '<text x="24" y="128" fill="#3D4844">批次在仓里多压了两天</text>'
++ '<text x="24" y="146" fill="#6B7671" font-size="9.5">而同款商品的保质期只剩 3 天</text>'
++ '<rect x="228" y="94" width="204" height="70" rx="6" fill="#fff" stroke="#DCD7CD"/>'
++ '<text x="240" y="112" font-weight="700" fill="#2F6F62">D</text><text x="256" y="112" fill="#3D4844">仓管认为"退货总是难免的"</text>'
++ '<text x="240" y="130" fill="#6B7671" font-size="9.5">他的经验是"做这一行就这样"</text>'
++ '<text x="240" y="148" fill="#6B7671" font-size="9.5">这句话没人写进制度里</text>'
++ '</g></svg>';
+
+/* ==================================================================
+   数据
+   ================================================================== */
+
+/* ---------- M1 · F-02 ---------- */
+var F02_ITEMS = [
+  {
+    id:'F-02-Q1', level:'L0 识别', rep:'B 图形', kind:'main',
+    stem:'下图是一个水槽的水位记录：进水 40 升/分，出水 25 升/分，当前水位 300 升。曲线的斜率由什么决定？',
+    fig:SVG_SLOPE,
+    opts:[{k:'A',t:'当前水位 300 升——水位越高，涨得越快'},{k:'B',t:'进水 40 与出水 25 的差，即净流量 15 升/分'},{k:'C',t:'进水 40 升/分本身'},{k:'D',t:'已经流过去的时间'}],
+    ans:'B',
+    why:{A:{tag:'E1',t:'你把"位置"当成了"速度"。水位换成 30 升，斜率一点不变。'},
+         C:{tag:'E6',t:'只看流入、不看流出。任何斜率都要先算净流量。'},
+         D:{tag:'E2',t:'时间是累积的度量，不是原因。它只决定你沿直线走了多远。'}},
+    fix:'斜率 = 净流量 = 40 − 25 = 15 升/分。<b>存量大小决定"在哪儿"，净流量决定"走多快"。</b>',
+    probe:'如果水位从 300 改成 30，斜率会变吗？——不会。答"会变慢"的人，还在用存量大小推速度。',
+    swapId:'F-02-X1'
+  },
+  {
+    id:'F-02-X1', level:'L0 识别', rep:'A 语言', kind:'swap',
+    stem:'另一个水槽：进水 30 升/分，出水 45 升/分，当前水位 600 升。这个水位正在以多快的速度变化？',
+    opts:[{k:'A',t:'每小时下降 15 升'},{k:'B',t:'每小时下降 45 升，因为出水就是水的流出速度'},{k:'C',t:'每小时上升 15 升，因为还有进水在补'},{k:'D',t:'每小时下降 30 升，两个速率相加'}],
+    ans:'A',
+    why:{B:{tag:'E6',t:'只看出水、忘了进水。净流量是两条流相减的结果。'},
+         C:{tag:'E1',t:'符号反了。进水 30 小于出水 45，合起来是净流出。'},
+         D:{tag:'E1',t:'净流量是相减，不是相加。相加会把"一边进一边出"算成双倍流失。'}},
+    fix:'斜率只看净流量：30 − 45 = −15。<b>存量大小决定能撑 40 分钟，不决定降得快慢。</b>',
+    probe:'600 ÷ 15 = 40 分钟见底。存量只影响"还有多久"，不影响"多快"。'
+  },
+  {
+    id:'F-02-Q2', level:'L1 还原', rep:'A 语言', kind:'main',
+    stem:'班主任下午 3 点发通知，到晚上 8 点有 12 位家长回复"收到"，另有 8 位没回。班主任说："12 个人确认了，这事落实了。"<br>下面哪一个拆分是对的？',
+    opts:[{k:'A',t:'存量＝已确认 12 人；流量＝每小时约 2.4 人；总人数 20 是目标值'},{k:'B',t:'存量＝20 人（全班）；流量＝12 人'},{k:'C',t:'存量＝12 人；没有流量了，因为已经有 12 个了'},{k:'D',t:'存量＝8 人（未回）；流量＝12 人'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'20 是目标值，不是当前存量。存量必须是"此刻有多少"。'},
+         C:{tag:'E5',t:'这正是班主任的错：把一张快照当成了终局。确认还在继续流入。'},
+         D:{tag:'E1',t:'8 是缺口，不是存量。缺口要由"目标 − 当前"算出来。'}},
+    fix:'存量＝12 人，流量≈2.4 人/小时，目标 20 人。<b>"已经 12 个"是快照，"还会不会涨"要看流量。</b>',
+    probe:'若 8 点后每小时还有 2 人确认，夜里 12 点才齐。不做任何动作，事情会在半夜"落实"。',
+    swapId:'F-02-X2'
+  },
+  {
+    id:'F-02-X2', level:'L1 还原', rep:'B 图形', kind:'swap',
+    stem:'下图是家长群"已确认人数"随时间的记录。哪一段表示"流量"？',
+    fig:SVG_STEP,
+    opts:[{k:'A',t:'每个台阶的高度，比如从 12 涨到 16 那一段'},{k:'B',t:'最后那个平台，说明没人再回复了'},{k:'C',t:'纵轴的总高度（20 人）'},{k:'D',t:'横轴的总时长（5 小时）'}],
+    ans:'A',
+    why:{B:{tag:'E4',t:'平台是流量归零的结果，不是流量本身。'},
+         C:{tag:'E1',t:'总高度是存量上限，不是流量。'},
+         D:{tag:'E2',t:'时长是观察窗口，不描述"每小时进来多少"。'}},
+    fix:'台阶的<b>高度</b>才是流量（这一小时新增几人）；平台说明流量为 0。<b>存量的变化量除以时间，才是流量。</b>',
+    probe:'如果台阶越来越高，说明什么？——流入在加速，而总人数不变时你不会察觉。'
+  },
+  {
+    id:'F-02-Q3', level:'L2 预测', rep:'C 曲线', kind:'main',
+    stem:'生鲜仓：进货 200 箱/天，出货 260 箱/天，当前 1800 箱。第 5 天起进货降到 150 箱/天，出货不变。<br>第 5 天到第 10 天，库存曲线是什么形状？',
+    fig:SVG_CURVE,
+    opts:[{k:'A',t:'前段缓降，第 5 天起转为更陡的直线下降'},{k:'B',t:'第 5 天垂直下落一段，之后恢复缓降'},{k:'C',t:'全程同一条直线，斜率不变'},{k:'D',t:'第 5 天起变成水平线，因为进货减少了'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'进货减少是速率变化，存量不会跳。'},
+         C:{tag:'E2',t:'漏掉第 5 天这个断点。参数一改，斜率必改。'},
+         D:{tag:'E1',t:'150 与 260 之间还差 110，不是相等。'}},
+    fix:'前段净 −60/天，之后净 −110/天。斜率变了但曲线连续。<b>存量能拐弯，不能跳崖。</b>',
+    probe:'按这个速度，第 5 天剩 1560，约 14 天后见底，即第 19 天左右。',
+    swapId:'F-02-X3'
+  },
+  {
+    id:'F-02-X3', level:'L2 预测', rep:'A 语言', kind:'swap',
+    stem:'同一个生鲜仓（1800 箱，进货 200、出货 260）。第 5 天起进货改成 150。除此之外什么都不变。<br>第 5 天之后，库存每天净减多少？',
+    opts:[{k:'A',t:'每天 110 箱'},{k:'B',t:'每天 60 箱，和之前一样'},{k:'C',t:'每天 150 箱，因为进货停了'},{k:'D',t:'每天 410 箱，两个数相加'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'你沿用了旧参数。第 5 天起进货是 150，不是 200。'},
+         C:{tag:'E1',t:'150 是进货量，不是净流量。还要减去出货 260。'},
+         D:{tag:'E1',t:'净流量是相减，不是相加。'}},
+    fix:'260 − 150 = 110。<b>换一种问法问同一件事：曲线的斜率，就是每天的这个数。</b>',
+    probe:'算对了这个数，曲线形状就不用背了——它必然是斜率为 −110 的直线。'
+  },
+  {
+    id:'F-02-Q4', level:'L3 反事实', rep:'B 图形', kind:'main',
+    stem:'还是那个仓。原来出货恒定 260；现在加一条规则：<strong>库存低于 500 箱时，出货自动降到 150</strong>。进货仍是 150/天。<br>只改这一条，曲线会怎样？',
+    fig:SVG_FLOOR,
+    figcap:'图上只有<strong>当前规则</strong>下的走势。500 线以下那条曲线怎么走——故意没画，这是要你推的部分。',
+    opts:[{k:'A',t:'库存接近 500 时出现拐点，之后变平，不再坠到底'},{k:'B',t:'没有变化，因为进货和出货的差没变'},{k:'C',t:'整条曲线变陡，因为出货被限制了'},{k:'D',t:'库存回升到 1800，因为出货变少了'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'出货被规则改了，净流量必然变。'},
+         C:{tag:'E1',t:'出货变小＝净流出变慢＝曲线变缓，方向反了。'},
+         D:{tag:'E1',t:'150 出货 ＝ 150 进货，库存只是停住，回不去。'}},
+    fix:'库存降到 500 时，出货 150 正好等于进货 150，净流量归零，曲线折平。<b>关键不是"出货变少"，是"净流量归零"。</b>',
+    reveal:SVG_FLOOR_REVEAL,
+    probe:'若保底规则改成"低于 500 时出货降到 100"，曲线会缓慢回升到 500 以上再回落——这就是上下阈值带来的振荡。',
+    swapId:'F-02-X4'
+  },
+  {
+    id:'F-02-X4', level:'L3 反事实', rep:'D 反例', kind:'swap',
+    stem:'同一个仓、同一条保底规则（低于 500 时出货降到 150）。下面哪一个改动，<strong>不会</strong>让曲线在 500 处折平？',
+    opts:[{k:'A',t:'把进货从 150 提到 300'},{k:'B',t:'把保底阈值从 500 提到 600'},{k:'C',t:'把保底时的出货从 150 降到 120'},{k:'D',t:'把出货从 260 降到 200（不加保底）'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'阈值变了，拐点位置会移到 600，但仍然会折平。'},
+         C:{tag:'E2',t:'出货 120 < 进货 150，净流入 +30，曲线会回升——问题变了，不是"不折平"。'},
+         D:{tag:'E1',t:'出货 200 恒大于进货 150，没有保底就一路向下，确实不会折平。'}},
+    fix:'进货提到 300 后，净流入 +150，库存根本不会降到 500，保底规则永远不触发。<b>规则没生效，不是因为规则错了，是因为前提没被满足。</b>',
+    probe:'这也是一种"改了个参数，问题消失"的假象：问题没解决，是被绕过了。'
+  },
+  {
+    id:'F-02-Q5', level:'L4 诊断', rep:'D 反例', kind:'main',
+    stem:'驿站站长说："每天入库 800 件、出库 780 件，运行很稳，但货架越来越满。是不是货架太小？"<br>甲：包裹变多了，换个大货架。<br>乙：每天多 20 件，一个月多 600 件，是净流入。<br>丙：客户取件太慢，得催。<br>谁指对了结构？',
+    opts:[{k:'A',t:'甲：容量不够，扩容最直接'},{k:'B',t:'乙：净流入每天 +20，扩容只推迟爆仓'},{k:'C',t:'丙：出库慢，所以积压'},{k:'D',t:'三个人各对一部分，要一起做'}],
+    ans:'B',
+    why:{A:{tag:'E1',t:'扩容是加大存量上限，不改变每天 +20。'},
+         C:{tag:'E3',t:'"客户太慢"是归因于人，而净差是已给数字算出来的。'},
+         D:{tag:'E6',t:'甲和乙的结论互斥：一个是容量问题，一个是净流量问题。'}},
+    fix:'净流入 +20/天，一个月 600 件。<b>扩容买的是时间，不是解决。</b>真正要动的是入库或出库其中一条流。',
+    probe:'货架扩到两倍，多少天后又满？——多出的容量 ÷ 20。这个数会让你重新考虑"扩容"这件事。',
+    swapId:'F-02-X5'
+  },
+  {
+    id:'F-02-X5', level:'L4 诊断', rep:'A 语言', kind:'swap',
+    stem:'学校食堂每天剩饭 120 公斤，采购说"少买点就行"，厨师长说"学生挑食"，校长说"出餐一次做完，剩了也没法收"。<br>三个人的说法里，哪一个指向了可以改的<strong>结构</strong>？',
+    opts:[{k:'A',t:'校长：出餐方式决定了"已做好的存量"有多大'},{k:'B',t:'采购：少买就能少剩'},{k:'C',t:'厨师长：学生挑食是根因'},{k:'D',t:'都不是，剩饭是文化问题'}],
+    ans:'A',
+    why:{B:{tag:'E1',t:'少买是改采购量，但"一次做完"这个结构不变，剩饭照旧。'},
+         C:{tag:'E3',t:'归因于人就餐偏好，且无法干预。'},
+         D:{tag:'E5',t:'"文化问题"是放弃定位的说法。'}},
+    fix:'"一次出餐"制造了一个巨大的已做好的存量，它一旦形成就只能变成剩饭。<b>改出餐批次，比改采购量有效得多。</b>',
+    probe:'注意这和上一题是同一结构：都有人想把"存量太大"用"少进一点"解决。'
+  },
+  {
+    id:'F-02-Q6', level:'L5 设计', rep:'A 语言', kind:'main',
+    stem:'食堂剩饭要两周内从 120 公斤降到 60 公斤以下。约束：不减分量、不涨价、不换供应商，只能动流量。<br>哪个方案最可能成立？',
+    opts:[{k:'A',t:'分三批出餐（先出 60%，看消耗再补），接受后段排队或个别菜品售罄'},{k:'B',t:'把每份分量减 30%，学生不够再免费加'},{k:'C',t:'换一家净菜供应商，减少损耗'},{k:'D',t:'贴标语倡导光盘，班会上做宣传'}],
+    ans:'A',
+    why:{B:{tag:'E2',t:'题面明令不许减分量。这是在绕开约束。'},
+         C:{tag:'E3',t:'换供应商被禁止，且它动的是采购环节，不改"一次做完"的结构。'},
+         D:{tag:'E3',t:'宣传改的是人的行为，不改变任何流量；且效果无法在两周内稳定出现。'}},
+    fix:'分批出餐把"已做好的存量"从 100% 压到 60%，补做这条流量变快，剩饭上限立刻下降。<b>代价必须一起说：后段排队、个别菜品售罄。</b>',
+    probe:'答不出代价的方案，在纸上是完美的，在食堂里会出事。',
+    swapId:'F-02-X6'
+  },
+  {
+    id:'F-02-X6', level:'L5 设计', rep:'C 曲线', kind:'swap',
+    stem:'下图是两种出餐方式下"台面剩余量"的记录。哪一条对应"分批出餐"？',
+    fig:SVG_BATCH,
+    opts:[{k:'A',t:'起伏那条：剩余量低位波动，随时补'},{k:'B',t:'平直那条：一直保持高位，比较稳定'},{k:'C',t:'两条都是，取决于菜品'},{k:'D',t:'看不出来，需要更多数据'}],
+    ans:'A',
+    why:{B:{tag:'E5',t:'"稳定"在这里是坏事：它稳定地维持着高剩余。'},
+         C:{tag:'E6',t:'题面已限定两种方式，必须二选一。'},
+         D:{tag:'E2',t:'曲线形态已经给出足够信息：一条高且平，一条低且波动。'}},
+    fix:'分批出餐让剩余量<strong>低位波动</strong>——波动是正常的，高位平直才是浪费。<b>这里"稳定"是个陷阱词。</b>',
+    probe:'同一句话在不同系统里含义相反：库存稳定是好事，剩饭稳定是坏事。'
+  }
+];
+
+/* ---------- M3 · I-01 ---------- */
+var I01_ITEMS = [
+  {
+    id:'I-01-Q1', level:'L0 识别', rep:'B 图形', kind:'main',
+    stem:'下图把对同一个系统的观察分成四层，从上到下依次排列，<strong>① 在最上面一层</strong>。<br>① 这个位置最可能填的是哪一句？',
+    fig:SVG_ICE,
+    figcap:'四个位置对应四个层次；越往下，越接近"为什么会这样"',
+    opts:[
+      {k:'A',t:'上周三 7:42，2 号线因信号故障延误 18 分钟'},
+      {k:'B',t:'近三个月，2 号线每逢周一早高峰必延误'},
+      {k:'C',t:'早高峰发车间隔被压到 2 分 40 秒，已低于信号系统的折返能力'},
+      {k:'D',t:'调度员认定"早高峰挤一点本来就是正常的"'}
+    ],
+    ans:'A',
+    why:{
+      B:{tag:'E5',t:'B 是第二层（模式）。它回答"多久一次"，不回答"为什么每次都是周一"。'},
+      C:{tag:'E6',t:'C 是第三层（结构）。把原因填进最上层，等于把"为什么"当成了"发生了什么"。'},
+      D:{tag:'E1',t:'D 是第四层（心智模式），离事件最远。层次名称记得住，但排不出上下顺序。'}
+    },
+    fix:'① 在最上层，只装<b>单次发生的事</b>：哪天、几点、延误了多久。B 是模式，C 是结构，D 是心智模式——四句话正好四层。',
+    probe:'如果把 B 那一句也放进 ①，会丢掉什么？——丢掉"为什么偏偏是周一"。模式只说频率，说不出机制。',
+    swapId:''
+  },
+  {
+    id:'I-01-Q2', level:'L1 还原', rep:'A 语言', kind:'main',
+    stem:'社区团购的周会记录里有四句话。哪一句已经把问题从"这一次"抬到了<strong>模式</strong>？',
+    opts:[
+      {k:'A',t:'昨天下午 5 点，3 号自提点有 12 位居民排队等货'},
+      {k:'B',t:'最近六周，每逢周五到货晚于 18 点，3 号点就会排队'},
+      {k:'C',t:'3 号点只有一个冰柜、一个团长，18 点之后没人分拣'},
+      {k:'D',t:'下周给 3 号点临时加一个人，先把队伍压下去'}
+    ],
+    ans:'B',
+    why:{
+      A:{tag:'E5',t:'单次事件。它连"今天是不是偶然"都回答不了，因为它没有参照。'},
+      C:{tag:'E6',t:'这是结构（要素数量＋缺一条分拣连接）。它比模式更深，但题意问的是模式。'},
+      D:{tag:'E1',t:'这是干预动作，不是任何一层。把"要做什么"当成"分析完了"，是最常见的偷跳。'}
+    },
+    fix:'模式陈述必须同时具备<b>时间范围</b>和<b>触发条件</b>："最近六周"给了范围，"每逢周五到货晚于 18 点"给了条件。<br>只报一次数量的是事件；只描述配置的是结构；只说要做什么的是干预——三者都不是模式。',
+    probe:'把 B 再往下抬一层，该怎么写？——"周五批次 18:30 到货，而分拣人力按 18:00 下班排班，两者错开 30 分钟"。',
+    swapId:'I-01-S1'
+  },
+  {
+    id:'I-01-Q3', level:'L2 预测', rep:'C 曲线', kind:'main',
+    stem:'某区 18 个月的"电梯困人"报警数：<strong>每季度最后一个月都跳到 30 起以上，其余月份 6—9 起</strong>，18 个月里没有一次例外。<br>按这份数据，第 19—24 个月最可能出现哪种形状？',
+    fig:SVG_FOUR,
+    figcap:'四条曲线只差形状，不差数值高低',
+    opts:[
+      {k:'A',t:'一路平缓，在 6—9 起之间小幅波动'},
+      {k:'B',t:'仍按季度出现尖峰，第 21、24 个月再跳到 30 起以上'},
+      {k:'C',t:'稳步上升，半年后稳定在 30 起以上'},
+      {k:'D',t:'逐月下降，半年后趋近于 0'}
+    ],
+    ans:'B',
+    why:{
+      A:{tag:'E5',t:'停在事件层：把"平均每月 12 起"当成系统属性，于是看不见那个 30。这是本题最主要的筛除点。'},
+      C:{tag:'E6',t:'把尖峰读成"上升趋势"。周期里的高点不是趋势，去掉尖峰后基线根本没动。'},
+      D:{tag:'E6',t:'把"最近一次是 7 起"外推成下降。同样只用了最后一个点。'}
+    },
+    fix:'18 个月、六次季度末、六次尖峰、零例外。预测"还会再来"不是偷懒，是把已识别的模式<b>当作模式用</b>。<br>注意：它只说"会再来"，没说"为什么来"——这正是模式层的全部能力，也是它的上限。',
+    probe:'如果第 19—24 个月真的没有尖峰了，你的模型错了吗？——不错，但说明<b>结构变了</b>。这时要问的是"哪条连接被拆掉了"。',
+    swapId:'I-01-S2'
+  },
+  {
+    id:'I-01-Q4', level:'L3 反事实', rep:'B 图形', kind:'main',
+    stem:'同一批电梯，第 19 个月起把"季度末冲量考核"改成<strong>按月均摊</strong>，检修不再压到季末集中上报。<br>下图是改动前后的两条链路。改动之后，报警曲线最可能怎么变？',
+    fig:SVG_LINK,
+    figcap:'左边多了一处"攒"的动作，右边没有',
+    opts:[
+      {k:'A',t:'尖峰不再出现，各月报警回落到 6—9 起的窄带'},
+      {k:'B',t:'尖峰照旧，因为过去 18 个月每季末都是这样'},
+      {k:'C',t:'尖峰还在，但位置变得随机，哪个月都可能跳'},
+      {k:'D',t:'整体水平抬升，因为考核放松了，检修会变慢'}
+    ],
+    ans:'A',
+    why:{
+      B:{tag:'E5',t:'用模式外推，却不知道模式由什么支撑。这类人一旦结构变了，会把"模型失效"归咎于数据。'},
+      C:{tag:'E2',t:'把"结构改变"想成"随机化"。拧掉一个机制，剩下的是更平的一条线，不是更多的乱跳。'},
+      D:{tag:'E6',t:'只看到"考核放松"这一个方向，没看到"不再跨月堆积"这条反向作用。单回路视角。'}
+    },
+    fix:'季度尖峰不是电梯的属性，是<b>"攒三个月再报"这条连接</b>的产物。连接被拆掉，形状就跟着消失。<br>这就是结构层的用处：它能告诉你<b>改哪里，形状会变</b>——而模式层只能告诉你"下周还会这样"。',
+    probe:'如果改成按月均摊之后尖峰还在，最可能是哪条连接没拆干净？——"上报口径"与"考核口径"分离。改结构必须改到真正传递信息的那条边。',
+    swapId:''
+  },
+  {
+    id:'I-01-Q5', level:'L4 诊断', rep:'D 反例', kind:'main', type:'build',
+    stem:'某写字楼物业经理四个月里的处理记录：<br>6/12 电梯困人 → 当天贴告示、上门慰问住户<br>7/03 同一部梯困人 → 联系维保单位当天检修<br>8/15 又困人 → 换了一家维保单位<br>9/28 再次困人 → 经理说"这部梯子邪门，建议住户错峰出行"<br><br>请指出他<strong>停在哪一层</strong>，并写出你会追问的两个问题。<br><span class="snote">原型把"手写两个追问"改成"从候选里挑两个"——真正上课时是手写，判分要点在提交后的反馈里。</span>',
+    steps:[
+      {
+        h:'他这四个月停在<strong>哪一层</strong>？',
+        opts:[
+          {k:'A',t:'事件层——每次动作都只对"这一次"负责'},
+          {k:'B',t:'模式层——他已经看出这部梯子是反复出事'},
+          {k:'C',t:'结构层——他换过维保单位，等于改过供应链'}
+        ],
+        ans:'A',
+        why:{
+          B:{tag:'E5',t:'他一次也没把这些事连成时间线。四次记录里没有任何"多久一次""什么条件下发生"的句子——反复出现的是电梯，不是他的判断。'},
+          C:{tag:'E3',t:'换主体不等于改结构。合同、验收口径、响应时限一个字没动，换谁来都会落回同一条链路。'}
+        }
+      },
+      {
+        h:'哪一条最能说明他四个月里<strong>一次都没往上抬</strong>？',
+        opts:[
+          {k:'A',t:'四次动作换了四种手段：贴告示、叫检修、换供应商、劝住户'},
+          {k:'B',t:'他每次都找外部单位，说明他不够专业'},
+          {k:'C',t:'他记录得很细，只是没来得及分析'},
+          {k:'D',t:'他到最后已经放弃了，所以第四次没有动作'}
+        ],
+        ans:'A',
+        why:{
+          B:{tag:'E3',t:'这是在评价人，不是在看动作指向什么。判分要点要求指出"四次动作都在处理单次"这个证据，而不是评价他专不专业。'},
+          C:{tag:'E5',t:'题干给的只是四次动作和一句结论：没有时间点、没有载客量、没有上次维保日期。"很细"与事实不符。'},
+          D:{tag:'E5',t:'第四次并不是没有动作——"建议住户错峰出行"就是一次动作，只不过是把责任挪给了用户。'}
+        }
+      },
+      {
+        h:'写出两个追问：一个抬到模式层，一个抬到结构层。<strong>都不许出现"为什么"</strong>。',
+        multi:true,
+        opts:[
+          {k:'A',t:'这四次困人分别发生在几点、载了几个人、上一次维保之后第几天？'},
+          {k:'B',t:'维保合同是按次数结算还是按年包干？报修单从住户按下按钮到维保单位收到，中间经过几个环节？'},
+          {k:'C',t:'为什么维保单位总是修不好这部梯子？'},
+          {k:'D',t:'是不是住户使用不当，或者经常超载？'}
+        ],
+        ans:['A','B'],
+        why:{
+          C:{tag:'E1',t:'"为什么"会把人推回动机与态度，而动机不在冰山三层里。判分要点原话：两个问题里只要有一个是"为什么"，本题按未答处理。'},
+          D:{tag:'E3',t:'"是不是住户使用不当"是在归因于人。结构层的问题必须提到<b>连接</b>（合同结算方式、报修流转环节）或<b>存量</b>（待修单积压量）；提到"人不够""责任心"一律算没抬上去。'},
+          _short:{tag:'E5',t:'只选一个不够。要求是两问：一个把四次连成时间线（模式层），一个去查合同与报修链路（结构层）。'}
+        }
+      }
+    ],
+    fix:'他停在<b>事件层</b>，而且四个月里没有往上抬过一次。<br>四次动作全是对"这一次"的反应：贴告示、叫检修、换供应商、劝住户——每一次都在处理症状，没有一次在问"这些事之间有没有关系"。<br>更严重的是第 9 月的转身：当补丁反复失效，他把原因推给了"邪门"，这是从事件层直接跳到宿命论，跳过了中间两层。',
+    probe:'"换了维保单位"为什么也是事件层？——换主体是最典型的事件级补丁：结构（合同、验收口径、响应时限）一个字没动。',
+    swapId:''
+  },
+  {
+    id:'I-01-Q6', level:'L5 设计', rep:'A 语言', kind:'main', type:'build',
+    stem:'设计一个<strong>三问清单</strong>，用来把"这个月又超支了"这句话一路抬到结构层。<br>要求：三问分别对应事件→模式→结构；第三问必须指向一条连接或一个存量；三问里都不许出现"为什么"。<br><span class="snote">原型把"自己写三问"改成"每一问从三个候选里挑一个"——顺序由界面固定，你要挑的是<b>哪一句合格</b>。</span>',
+    steps:[
+      {
+        h:'第一问：先把"又超支了"拆成<strong>可核对的数字</strong>',
+        opts:[
+          {k:'A',t:'这个月超支的金额落在哪几个科目上？各是多少？'},
+          {k:'B',t:'为什么这个月又超支了？'},
+          {k:'C',t:'是不是预算本来就定得太低？'}
+        ],
+        ans:'A',
+        why:{
+          B:{tag:'E1',t:'第一问就要"为什么"，对方一句"因为预算定得低"就能把三层全堵死——先要数字，是这套清单的命门。'},
+          C:{tag:'E1',t:'这是替对方先给出结论。第一问要的是数字，不是判断。'}
+        }
+      },
+      {
+        h:'第二问：把单月放进<strong>时间窗</strong>',
+        opts:[
+          {k:'A',t:'往前推六个月，这几个科目是不是每月都超？超的幅度在变大还是变小？'},
+          {k:'B',t:'去年这个月也超了吗？'},
+          {k:'C',t:'别的部门有没有超支？'}
+        ],
+        ans:'A',
+        why:{
+          B:{tag:'E2',t:'只给一个对照点。单点对照回答不了"是在恶化还是偶发"——时间窗至少要能看出趋势。'},
+          C:{tag:'E6',t:'横向对比不是时间窗。它回答"别人怎么样"，不回答"我们是不是每月都这样"。'}
+        }
+      },
+      {
+        h:'第三问：指向<strong>一条连接或一个存量</strong>',
+        opts:[
+          {k:'A',t:'预算审批的额度上限，是按上月实际发生额滚动调整的吗？'},
+          {k:'B',t:'要不要加强审批，把权限收上来？'},
+          {k:'C',t:'是不是管理不到位、责任心不强？'}
+        ],
+        ans:'A',
+        why:{
+          B:{tag:'E5',t:'判分要点原话："要不要加强审批"还停在事件层——它是一个动作，不是一条连接。'},
+          C:{tag:'E3',t:'这是归因于人。第三问若不指向连接或存量，本题不得分。'}
+        }
+      }
+    ],
+    fix:'三问的顺序不能乱：<b>先要数字，再要时间窗，最后要机制</b>。反过来问，对方会用"因为预算定得低"一句话把三层全堵死。<br>三问的共同点：每一问都能用一份数据回答，都不需要问对方"你当时怎么想的"。',
+    probe:'如果第三问答出来是"额度按上月实际滚动"，那这条连接属于哪一类？——<b>增强回路</b>：超支 → 额度上调 → 更容易超支。这正是 M2 的内容。',
+    swapId:''
+  },
+  {
+    id:'I-01-S1', level:'L1 还原', rep:'B 图形', kind:'swap',
+    stem:'四个框里各放了一句话。哪一个框里的内容属于<strong>结构层</strong>？',
+    fig:SVG_BOX4,
+    figcap:'四句话都能在同一个部门里听到，但只有一句在讲机制',
+    opts:[
+      {k:'A',t:'本月退货 47 单，单号、日期、金额齐全'},
+      {k:'B',t:'连续 5 个月，退货集中在周二到货的那一批'},
+      {k:'C',t:'到货按"先到先发"，周二的批次在仓里多压了两天，而同款保质期只剩 3 天'},
+      {k:'D',t:'仓管认为"退货总是难免的"'}
+    ],
+    ans:'C',
+    why:{
+      A:{tag:'E5',t:'单次记录。47 这个数字很具体，具体不等于深。'},
+      B:{tag:'E5',t:'已经到模式层了，但"集中在周二"只是描述重复，没说出重复的成因。差一层。'},
+      D:{tag:'E1',t:'这是最深的一层（心智模式），不是结构。它解释"为什么这条规则一直没人改"，不解释"为什么货会坏"。'}
+    },
+    fix:'结构层要能回答"为什么会反复"，必须写出<b>规则（先到先发）＋存量（仓里压着的批次）＋时间差（多压两天 vs 只剩三天）</b>。C 是唯一一条能推出"周二必坏"的句子。',
+    probe:'把"先到先发"改成什么，周二那批才不会坏？——改成"按到期日先发"（FEFO）。这是规则变更，不是提醒仓管"注意一点"。'
+  },
+  {
+    id:'I-01-S2', level:'L2 预测', rep:'A 语言', kind:'swap',
+    stem:'一个团队处理问题的方式是：每出一件事就加一道检查、发一次通知、追责到具体的人。三个月里加了 11 道检查。<br>三个月后最可能看到什么？',
+    opts:[
+      {k:'A',t:'同类问题换个形式再来，补丁越加越多；单件处理更快，但问题总量没降'},
+      {k:'B',t:'问题基本消失，因为检查越密，出错空间越小'},
+      {k:'C',t:'问题频率稳步下降，因为经验会积累成习惯'},
+      {k:'D',t:'问题集中爆发一次，之后被彻底解决'}
+    ],
+    ans:'A',
+    why:{
+      B:{tag:'E5',t:'把"检查密度"当成了"结构改变"。检查是事件层的补丁，它甚至会让流程更脆。'},
+      C:{tag:'E5',t:'"经验积累成习惯"默认了人会自动往结构上想，但追责到人的机制恰好相反：它教人<b>隐藏</b>问题。'},
+      D:{tag:'E6',t:'"爆发一次就彻底解决"是最典型的线性想象：把一次剧烈事件当成终点，而系统里没有终点。'}
+    },
+    fix:'每一道检查都只堵住"上一次那条路径"，产生问题的结构没动，于是问题换一条路径出来。<br>补丁越多，路径越绕，<b>单件的处理速度确实会变快</b>——这就是它让人误以为在好转的原因。',
+    probe:'补丁式管理有一个可观测的早期信号，是什么？——<b>检查项在增加，但同类问题的定义在变窄</b>（"这次不算，因为是新情况"）。'
+  }
+];
+
+/* ---------- atom 注册 ---------- */
+var ATOMS = {
+  'F-02': {
+    mod:'M1', name:'F-02 存量只能由流量改变', stat:'已验收 · 12 条数据 · 纯选择题',
+    items:F02_ITEMS,
+    demoKind:'text',
+    demoText:'进水与出水一相减，剩下的那个数就是水位变化的速度。把两个数拖到相等，曲线就趴平了——<b>斜率不是水位，是水位背后那个差。</b>'
+  },
+  'I-01': {
+    mod:'M3', name:'I-01 三层：事件／模式／结构', stat:'本次接入 · 8 条数据 · 含 2 道结构化作答',
+    items:I01_ITEMS,
+    demoKind:'window'
+  }
+};
+
+/* ==================================================================
+   运行时状态
+   ================================================================== */
+var curAtom = null;      // 'F-02' | 'I-01'
+var ITEMS = [], MAP = {}, MAIN = [];
+
+var st = { i:0, phase:'cover', sel:null, bpicks:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+
+var elBody = document.getElementById('body');
+var elAct  = document.getElementById('act');
+var elDots = document.getElementById('dots');
+var elT1   = document.getElementById('t1');
+var elT2   = document.getElementById('t2');
+var elBack = document.getElementById('back');
+
+function esc(s){ return s; }
+
+function loadAtom(key){
+  curAtom = key;
+  ITEMS = ATOMS[key].items;
+  MAP = {};
+  ITEMS.forEach(function(it){ MAP[it.id] = it; });
+  MAIN = ITEMS.filter(function(i){ return i.kind === 'main'; });
+  st = { i:0, phase:'cover', sel:null, bpicks:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+  renderQ();   /* 自己收尾，避免"状态已重置、界面还停在上一题"的中间态 */
+}
+
+/* ---------- 进度点 ---------- */
+function drawDots(){
+  if (!curAtom){ elDots.innerHTML = ''; return; }
+  var h = '';
+  for (var k=0;k<MAIN.length;k++){
+    var cls = '';
+    if (st.log[k] === 'ok') cls = 'done';
+    else if (st.log[k] === 'swap') cls = 'swap';
+    else if (st.log[k] === 'again') cls = 'fail';
+    else if (k === st.i && st.phase !== 'cover' && st.phase !== 'summary') cls = 'cur';
+    h += '<i class="'+cls+'"></i>';
+  }
+  elDots.innerHTML = h;
+}
+
+/* ---------- 封面 ---------- */
+function renderCover(){
+  if (curAtom) st.phase = 'cover';
+  elT1.textContent = '系统思维 · 可点击原型';
+  elT2.textContent = curAtom ? ATOMS[curAtom].name : '选一个知识点';
+  elBody.innerHTML =
+    '<div class="cover">' +
+      '<h1>可点击原型<br>接第二个知识点</h1>' +
+      '<p class="sub">上一版只跑 F-02 一个 atom，验证的是"答错之后能不能被带着走懂"。<br>这一版加了 I-01，要验证的是另一件事：<strong>同一套界面，装不装得下第二个知识点</strong>。</p>' +
+      '<button class="pick" data-a="F-02">' +
+        '<div class="pk-mod">M1 · 已验收</div>' +
+        '<div class="pk-t">F-02　存量只能由流量改变</div>' +
+        '<div class="pk-s">6 道题 · 每阶都有换问法备用题 · 纯四选一</div>' +
+      '</button>' +
+      '<button class="pick" data-a="I-01">' +
+        '<div class="pk-mod new">M3 · 本次接入</div>' +
+        '<div class="pk-t">I-01　三层：事件／模式／结构</div>' +
+        '<div class="pk-s">6 道题 · 只有 L1／L2 有备用题 · Q5、Q6 是结构化作答</div>' +
+      '</button>' +
+      '<div class="rules"><div class="h">这一版的规则有两处变化</div><ul>' +
+        '<li>答错 → 先诊断，再<strong>换一种表征</strong>重问（B 图形↔A 语言↔C 曲线）。</li>' +
+        '<li>该阶<strong>没有备用题</strong>时（I-01 的 L0、L3、L4、L5），不走换问法，直接回看演示再重做。</li>' +
+        '<li>结构化作答（I-01 Q5、Q6）分步判：错在哪一步，就说哪一步。</li>' +
+        '<li>全站没有"跳过""下一题""看答案"。</li>' +
+      '</ul></div>' +
+    '</div>';
+  elAct.innerHTML = '<div class="hint">选一个知识点进去。两个都用同一套界面，所以可以直接对照。</div>';
+  var picks = elBody.querySelectorAll('.pick');
+  for (var i=0;i<picks.length;i++){
+    picks[i].onclick = (function(k){ return function(){ loadAtom(k); }; })(picks[i].getAttribute('data-a'));
+  }
+  drawDots();
+}
+
+/* ---------- 当前该显示哪道题 ---------- */
+function currentItem(){
+  var m = MAIN[st.i];
+  if (!m) return null;
+  if (st.swapUsed[st.i] && m.swapId && MAP[m.swapId]) return MAP[m.swapId];
+  return m;
+}
+
+/* ---------- 渲染题目 ---------- */
+function renderQ(){
+  st.phase = 'q';
+  st.sel = null;
+  st.bpicks = {};
+  var it = currentItem();
+  var isSwap = (it.kind === 'swap');
+  var isBuild = (it.type === 'build');
+
+  elT1.textContent = '第 ' + (st.i+1) + ' / ' + MAIN.length + ' 题';
+  elT2.textContent = ATOMS[curAtom].name;
+
+  var tags = '<span class="tag pri">' + it.level + '</span><span class="tag">' + it.rep + '</span>';
+  if (isSwap) tags += '<span class="tag mid">换个问法</span>';
+  if (isBuild) tags += '<span class="tag mid">结构化作答</span>';
+
+  var html = '<div class="meta">' + tags + '</div>';
+  html += '<p class="stem">' + it.stem + '</p>';
+  if (it.fig) html += '<div class="fig">' + it.fig + (it.figcap ? '<figcaption>'+it.figcap+'</figcaption>' : '') + '</div>';
+
+  if (isBuild){
+    html += '<div class="build" id="build">';
+    for (var s=0;s<it.steps.length;s++){
+      var sp = it.steps[s];
+      var opts = st.retry[st.i] ? shuffle(sp.opts) : sp.opts;
+      html += '<div class="step" id="step'+s+'">';
+      html += '<div class="sh"><span class="sn">'+(s+1)+'</span><span>'+sp.h+(sp.multi?'<span style="font-weight:400;color:#6B7671">（选两个）</span>':'')+'</span></div>';
+      for (var o=0;o<opts.length;o++){
+        html += '<button class="bopt" data-s="'+s+'" data-k="'+opts[o].k+'">'+opts[o].t+'</button>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+  } else {
+    html += '<div id="opts">';
+    var order = st.retry[st.i] ? shuffle(it.opts) : it.opts;
+    order.forEach(function(o){
+      html += '<button class="opt" data-k="'+o.k+'"><span class="k">'+o.k+'</span><span>'+o.t+'</span></button>';
+    });
+    html += '</div>';
+  }
+  html += '<div id="fb"></div>';
+
+  elBody.innerHTML = html;
+  elBody.scrollTop = 0;
+
+  if (isBuild){
+    var bs = elBody.querySelectorAll('.bopt');
+    for (var k=0;k<bs.length;k++){
+      bs[k].onclick = function(){ pickBuild(this); };
+    }
+  } else {
+    var btns = elBody.querySelectorAll('.opt');
+    for (var j=0;j<btns.length;j++){
+      btns[j].onclick = function(){ pick(this.getAttribute('data-k')); };
+    }
+  }
+
+  elAct.innerHTML = '<button class="btn p" id="submit" disabled>提交答案</button>';
+  document.getElementById('submit').onclick = submit;
+  updateSubmitState();
+  drawDots();
+}
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var k=a.length-1;k>0;k--){ var j = Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; }
+  return a;
+}
+
+function pick(k){
+  if (st.phase !== 'q') return;
+  st.sel = k;
+  var btns = elBody.querySelectorAll('.opt');
+  for (var i=0;i<btns.length;i++){
+    if (btns[i].getAttribute('data-k') === k) btns[i].classList.add('sel');
+    else btns[i].classList.remove('sel');
+  }
+  updateSubmitState();
+}
+
+/* 结构化作答：同一 step 内单选（multi 时按 2 个上限切换） */
+function pickBuild(el){
+  if (st.phase !== 'q') return;
+  var s = parseInt(el.getAttribute('data-s'), 10);
+  var k = el.getAttribute('data-k');
+  var it = currentItem();
+  var step = it.steps[s];
+
+  if (step.multi){
+    var arr = st.bpicks[s] || [];
+    var pos = arr.indexOf(k);
+    if (pos >= 0) arr.splice(pos, 1);
+    else {
+      if (arr.length >= step.ans.length) arr.shift();
+      arr.push(k);
+    }
+    st.bpicks[s] = arr;
+    var box = document.getElementById('step'+s);
+    var bs = box.querySelectorAll('.bopt');
+    for (var i=0;i<bs.length;i++){
+      if (arr.indexOf(bs[i].getAttribute('data-k')) >= 0) bs[i].classList.add('sel');
+      else bs[i].classList.remove('sel');
+    }
+  } else {
+    st.bpicks[s] = k;
+    var box2 = document.getElementById('step'+s);
+    var bs2 = box2.querySelectorAll('.bopt');
+    for (var j=0;j<bs2.length;j++){
+      if (bs2[j].getAttribute('data-k') === k) bs2[j].classList.add('sel');
+      else bs2[j].classList.remove('sel');
+    }
+  }
+  updateSubmitState();
+}
+
+function updateSubmitState(){
+  var btn = document.getElementById('submit');
+  if (!btn) return;
+  var it = currentItem();
+  var ready;
+  if (it.type === 'build'){
+    ready = true;
+    for (var s=0;s<it.steps.length;s++){
+      var p = st.bpicks[s];
+      if (!p || (it.steps[s].multi ? p.length < it.steps[s].ans.length : false)) { ready = false; break; }
+    }
+  } else {
+    ready = !!st.sel;
+  }
+  btn.disabled = !ready;
+}
+
+/* ---------- 判分：结构化作答 ---------- */
+function gradeBuild(it){
+  for (var s=0;s<it.steps.length;s++){
+    var sp = it.steps[s];
+    var p = st.bpicks[s];
+    if (!p) return { ok:false, step:s, key:'_short' };
+    if (sp.multi){
+      var extra = p.filter(function(k){ return sp.ans.indexOf(k) < 0; });
+      if (extra.length) return { ok:false, step:s, key:extra[0] };
+      if (p.length < sp.ans.length) return { ok:false, step:s, key:'_short' };
+    } else {
+      if (p !== sp.ans) return { ok:false, step:s, key:p };
+    }
+  }
+  return { ok:true };
+}
+
+/* ---------- 提交 ---------- */
+function submit(){
+  if (st.phase !== 'q') return;
+  var it = currentItem();
+
+  if (it.type === 'build'){
+    if (document.getElementById('submit').disabled) return;
+    var g = gradeBuild(it);
+    st.phase = 'fb';
+    document.getElementById('submit').disabled = true;
+
+    /* 标出每一步的结果 */
+    for (var s=0;s<it.steps.length;s++){
+      var box = document.getElementById('step'+s);
+      var bs = box.querySelectorAll('.bopt');
+      var sp = it.steps[s];
+      var p = st.bpicks[s];
+      box.classList.add(g.ok || s < g.step ? 'ok' : 'no');
+      for (var i=0;i<bs.length;i++){
+        var k = bs[i].getAttribute('data-k');
+        bs[i].disabled = true;
+        bs[i].classList.remove('sel');
+        if (sp.multi){
+          var should = sp.ans.indexOf(k) >= 0;
+          var did = p && p.indexOf(k) >= 0;
+          if (should) bs[i].classList.add('right');
+          else if (did) bs[i].classList.add('wrong');
+        } else {
+          if (k === sp.ans) bs[i].classList.add('right');
+          else if (k === p) bs[i].classList.add('wrong');
+        }
+      }
+    }
+
+    var fb = document.getElementById('fb');
+    if (g.ok){
+      st.log[st.i] = (it.kind === 'swap') ? 'swap' : 'ok';
+      fb.innerHTML = '<div class="fb ok"><div class="h">三步都对了</div><p>' + it.fix + '</p>' +
+        '<p class="probe" style="border-color:#CFE3D8;color:#3D5F4C;">' + it.probe + '</p></div>';
+      afterCorrect();
+      drawDots();
+      return;
+    }
+    /* 答错：精确到哪一步 */
+    var sp2 = it.steps[g.step];
+    var w = (sp2.why && sp2.why[g.key]) || { tag:'E1', t:'这一步的判断与要点不符。' };
+    var fbHtml = '<div class="fb bad"><div class="h">没答对 ' +
+      '<span class="step-tag">第 ' + (g.step+1) + ' 步</span> <span class="etag">' + w.tag + '</span></div>' +
+      '<p>' + w.t + '</p>' +
+      '<div class="fix"><b>正确思路　</b>' + it.fix + '</div>' +
+      '<p class="probe">' + it.probe + '</p></div>';
+    afterWrong(it, fbHtml, fb);
+    drawDots();
+    return;
+  }
+
+  /* 四选一 */
+  if (!st.sel) return;
+  st.phase = 'fb';
+  var ok = (st.sel === it.ans);
+  var btns = elBody.querySelectorAll('.opt');
+  for (var j=0;j<btns.length;j++){
+    var kk = btns[j].getAttribute('data-k');
+    btns[j].disabled = true;
+    if (kk === it.ans) btns[j].classList.add('right');
+    else if (kk === st.sel) btns[j].classList.add('wrong');
+    btns[j].classList.remove('sel');
+  }
+  document.getElementById('submit').disabled = true;
+
+  var fb2 = document.getElementById('fb');
+
+  if (ok){
+    st.log[st.i] = (it.kind === 'swap') ? 'swap' : 'ok';
+    fb2.innerHTML = '<div class="fb ok"><div class="h">答对了</div><p>' + it.fix + '</p>' +
+      (it.reveal ? '<div class="figreveal">' + it.reveal + '<p>两条线同色同粗细——位置是唯一的答案。</p></div>' : '') +
+      '<p class="probe" style="border-color:#CFE3D8;color:#3D5F4C;">' + it.probe + '</p></div>';
+    afterCorrect();
+    drawDots();
+    return;
+  }
+
+  var wr = it.why[st.sel] || {tag:'E1', t:'这个选项与判据不符。'};
+  var fh = '<div class="fb bad"><div class="h">没答对 <span class="etag">' + wr.tag + '</span></div>' +
+    '<p>' + wr.t + '</p>' +
+    '<div class="fix"><b>正确思路　</b>' + it.fix + '</div>' +
+    '<p class="probe">' + it.probe + '</p></div>';
+
+  afterWrong(it, fh, fb2);
+  drawDots();
+}
+
+/* 答对之后：进下一题 */
+function afterCorrect(){
+  var last = (st.i === MAIN.length - 1);
+  elAct.innerHTML = '<button class="btn p" id="next">' + (last ? '看结果' : '下一题') + '</button>';
+  document.getElementById('next').onclick = function(){
+    if (last) renderSummary();
+    else { st.i++; st.retry[st.i] = false; renderQ(); }
+  };
+}
+
+/* 答错之后的三段路：换问法 → 回看演示 → 待重学 */
+function afterWrong(it, fbHtml, fbEl){
+  var hasSwap = !!(it.swapId && MAP[it.swapId]);
+  var alreadySwap = (it.kind === 'swap');
+  var alreadyDemo = st.demoSeen[st.i];
+
+  if (hasSwap && !alreadySwap && !alreadyDemo){
+    fbEl.innerHTML = fbHtml;
+    elAct.innerHTML = '<div class="hint">答错不给"下一题"。唯一的路是换一种表征，把同一件事重问一次。</div>' +
+      '<button class="btn w" id="swap">换个问法再来</button>';
+    document.getElementById('swap').onclick = function(){
+      st.swapUsed[st.i] = true;
+      renderQ();
+    };
+    return;
+  }
+
+  if (!alreadyDemo){
+    st.demoSeen[st.i] = true;
+    fbEl.innerHTML = fbHtml + buildDemo();
+    bindDemo();
+    elAct.innerHTML = '<div class="hint">这一题不计入掌握。看完再重做一次' + (st.retry[st.i] ? '' : '，选项顺序会变') + '。</div>' +
+      '<button class="btn p" id="again">回来重做</button>';
+    document.getElementById('again').onclick = function(){ st.retry[st.i] = true; renderQ(); };
+    return;
+  }
+
+  st.log[st.i] = 'again';
+  fbEl.innerHTML = fbHtml + buildDemo() + buildParked();
+  bindDemo();
+  var last2 = (st.i === MAIN.length - 1);
+  elAct.innerHTML = '<button class="btn g" id="next2">' + (last2 ? '看结果' : '下一个知识点') + '</button>';
+  document.getElementById('next2').onclick = function(){
+    if (last2) renderSummary();
+    else { st.i++; renderQ(); }
+  };
+}
+
+function buildDemo(){
+  var a = ATOMS[curAtom];
+  if (a.demoKind === 'text'){
+    return '<div class="demo"><div class="h">先回看一眼那个演示</div><p>' + a.demoText + '</p></div>';
+  }
+  /* I-01：时间窗切换器 */
+  return '<div class="demo" id="demo">' +
+    '<div class="h">先回看一眼那个演示 · 时间窗切换器</div>' +
+    '<div class="win" id="win">' +
+      '<button data-w="1">看 1 个月</button>' +
+      '<button data-w="3">看 3 个月</button>' +
+      '<button data-w="12" class="on">看 12 个月</button>' +
+    '</div>' +
+    '<div class="wchart" id="wchart"></div>' +
+    '<p class="wconc" id="wconc"></p>' +
+    '<p class="wfoot">同一份记录，一个字没改。变的只是"你往回看多久"——窗口太短只看得见事件，窗口够长，模式才浮出来。</p>' +
+  '</div>';
+}
+
+/* 12 个月客诉记录：季度末 3/6/9/12 月跳到 30 以上 */
+var COMPLAINT = [6,5,31,7,6,34,5,7,29,6,8,33];
+
+function wChart(win){
+  var W = 400, H = 132, base = 104, left = 26, top = 10;
+  var n = COMPLAINT.length, gap = (W - left - 8) / n;
+  var bw = Math.min(20, gap - 6);
+  var maxV = 36;
+  var h = '';
+  for (var i=0;i<n;i++){
+    var v = COMPLAINT[i];
+    var bh = Math.round((v / maxV) * (base - top));
+    var x = left + i * gap + (gap - bw) / 2;
+    var op = (win === 12 || (i < win)) ? 1 : 0.22;
+    h += '<rect x="'+x.toFixed(1)+'" y="'+(base-bh)+'" width="'+bw.toFixed(1)+'" height="'+bh+'" rx="1.5" fill="#2F6F62" opacity="'+op+'"/>';
+    h += '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(base+13)+'" text-anchor="middle" font-size="8.5" fill="#6B7671" opacity="'+(op<1?0.45:1)+'">'+(i+1)+'</text>';
+  }
+  h += '<line x1="'+left+'" y1="'+base+'" x2="'+(W-8)+'" y2="'+base+'" stroke="#DCD7CD" stroke-width="1"/>';
+  h += '<text x="'+left+'" y="'+(base+28)+'" font-size="9" fill="#96876C">月份（1—12）</text>';
+  h += '<text x="'+(W-8)+'" y="'+(base+28)+'" text-anchor="end" font-size="9" fill="#96876C">纵轴＝当月客诉条数</text>';
+  h += '<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+base+'" stroke="#DCD7CD" stroke-width="1"/>';
+  h += '<text x="'+(left-6)+'" y="'+(base-28)+'" text-anchor="end" font-size="8.5" fill="#6B7671">30</text>';
+  h += '<line x1="'+left+'" y1="'+(base-28)+'" x2="'+(W-8)+'" y2="'+(base-28)+'" stroke="#E4D9C2" stroke-width="1" stroke-dasharray="4 4"/>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+h+'</svg>';
+}
+
+var WCONC = {
+  1:'这个月 6 条，比上个月 5 条还少一点。看上去是运气不错的一个月——看不出任何异常。',
+  3:'一季度：6 → 5 → 31。第三个月跳了一下。你开始觉得"是不是有点规律"。',
+  12:'四次季度末：31、34、29、33；其余八个月全在 5—8 之间，没有一次例外。结论从"这个月运气差"变成了"每季度末必爆"。'
+};
+
+function bindDemo(){
+  var wrap = document.getElementById('demo');
+  if (!wrap) return;
+  var chart = document.getElementById('wchart');
+  var conc = document.getElementById('wconc');
+  var btns = document.getElementById('win').querySelectorAll('button');
+
+  function draw(w){
+    chart.innerHTML = wChart(w);
+    conc.textContent = WCONC[w];
+    for (var i=0;i<btns.length;i++){
+      if (parseInt(btns[i].getAttribute('data-w'), 10) === w) btns[i].classList.add('on');
+      else btns[i].classList.remove('on');
+    }
+  }
+  for (var i=0;i<btns.length;i++){
+    btns[i].onclick = (function(b){ return function(){ draw(parseInt(b.getAttribute('data-w'), 10)); }; })(btns[i]);
+  }
+  draw(12);
+}
+
+function buildParked(){
+  return '<div class="demo"><div class="h">这个知识点先记在这里</div><p>两次都没过，系统不会放你过去，也不会让你卡死——它把这个知识点标成<strong>待重学</strong>，明天会以第三种表征再问你一次。</p></div>';
+}
+
+/* ---------- 小结 ---------- */
+function renderSummary(){
+  st.phase = 'summary';
+  var ok=0, sw=0, again=0;
+  for (var k=0;k<MAIN.length;k++){
+    if (st.log[k]==='ok') ok++;
+    else if (st.log[k]==='swap') sw++;
+    else if (st.log[k]==='again') again++;
+  }
+  elT1.textContent = '结果';
+  elT2.textContent = ATOMS[curAtom].name;
+  var pass = (again === 0);
+  var n = MAIN.length;
+
+  var h = '<div class="cover"><h1>' + n + ' 道题走完了</h1>' +
+    '<div class="sum">' +
+      '<div class="row"><span>一次答对</span><b>' + ok + ' / ' + n + '</b></div>' +
+      '<div class="row"><span>换了问法才过</span><b>' + sw + ' / ' + n + '</b></div>' +
+      '<div class="row"><span>两次未过（待重学）</span><b>' + again + ' / ' + n + '</b></div>' +
+    '</div>' +
+    '<div class="verdict ' + (pass?'pass':'fail') + '">' +
+      (pass
+        ? '<strong>通过。</strong>注意看第二行：换问法才过的题，恰恰是最该记的——它说明你第一次是靠某种特定的问法蒙对的。'
+        : '<strong>未通过。</strong>不是分数不够，是有知识点两次都没过。系统不会让你进下一模块，明天会换第三种表征再问。') +
+    '</div>' +
+    '<p class="sub" style="margin-top:16px;font-size:12.5px;">这一版只验证两件事：一套界面能不能装下第二个 atom，以及"该阶没有备用题"时那条降级路径走不走得通。不验证课程。</p>' +
+    '</div>';
+
+  elBody.innerHTML = h;
+  elBody.scrollTop = 0;
+  elAct.innerHTML = '<button class="btn g" id="restart">再走一遍</button>' +
+    '<button class="btn g" id="toCover" style="margin-top:8px;">换一个知识点</button>';
+  document.getElementById('restart').onclick = function(){
+    st = { i:0, phase:'cover', sel:null, bpicks:{}, swapUsed:{}, demoSeen:{}, retry:{}, log:[] };
+    renderQ();
+  };
+  document.getElementById('toCover').onclick = function(){
+    curAtom = null; ITEMS = []; MAP = {}; MAIN = [];
+    renderCover();
+  };
+  drawDots();
+}
+
+elBack.onclick = function(){
+  if (!curAtom){ return; }
+  if (st.phase === 'cover' || st.phase === 'summary' || st.i === 0){
+    curAtom = null; ITEMS = []; MAP = {}; MAIN = [];
+    renderCover();
+    return;
+  }
+  st.i--; renderQ();
+};
+
+/* ---------- 启动 ---------- */
+renderCover();
+</script>
+</body>
+</html>
