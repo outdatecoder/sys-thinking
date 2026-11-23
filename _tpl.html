@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!-- CSP（P1 部署态纵深防御）：本产物是单文件内联架构（2 段内联 script + 1 段 style
+     + 内联样式属性），故 script-src/style-src 必须放行 'unsafe-inline'，否则内联脚本被拦会白屏。
+     XSS 面已由白名单路由 + 硬编码静态数据消除；这里的防线是"禁止未来引入外部脚本/资源"
+     和 object/base 注入。注意 frame-ancestors 不能通过 meta 交付（浏览器忽略），
+     若将来改用 HTTP 响应头，可再加 frame-ancestors 'none'。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
 <title>系统思维学习台</title>
 <!-- 内联图标：不带它，浏览器会去要 /favicon.ico，静态托管上必然 404，
      控制台里多一条红字，验收的「无报错」也就名存实亡。 -->
