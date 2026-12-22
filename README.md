@@ -10,11 +10,11 @@
 | | |
 |---|---|
 | 仓库 | https://github.com/outdatecoder/sys-thinking |
-| 在线体验 | https://sys-thinking.app.workbuddy.host/?sharecode=B4TJAYYBZU |
-| GitHub Pages | https://outdatecoder.github.io/sys-thinking/ （开启 Pages 后可用，见下方「发布」） |
+| workbuddy.host | https://sys-thinking.app.workbuddy.host/?sharecode=B4TJAYYBZU （托管层按 UA 拦微信，见下） |
+| GitHub Pages | https://outdatecoder.github.io/sys-thinking/ |
 | 本地打开 | 下载 `sys-think.html` 双击即可（单文件，零外部依赖） |
 
-> 在线地址的入口页是 `sys-think.html`，根路径由 `index.html` 接管，两份内容完全相同。微信内置浏览器会被托管平台按 UA 拦下（返回 403 引导页），请复制链接到 Safari / Chrome 打开，详见「怎么用」。
+> 两份在线地址的入口页都是 `sys-think.html`，根路径由 `index.html` 接管，两份内容完全相同。**转发请用 GitHub Pages 那条**：按微信 UA 实测返回 200、下发的是页面本体，微信里能直接打开，导出降级（只读文本框 ＋ 全选并复制）也能走到；workbuddy.host 会在返回 HTML 之前按 UA 拦下微信，只给一张引导页。
 
 ---
 
@@ -146,9 +146,12 @@
 
 **打开方式**：直接访问上面的在线地址，或下载 `sys-think.html` 双击打开。手机浏览器打开后可「添加到主屏幕」，当 App 用。
 
-> **微信里点链接会怎样**：托管层会先拦一道——微信内置浏览器拿到的不是页面，而是一张「请在浏览器中打开」的提示页，上面写着「当前应用不支持在微信内打开」，并给一个「复制链接」按钮。点复制，粘到 Safari ／ Chrome 里打开即可。
+> **微信里点链接会怎样**：看用的是哪个托管。
 >
-> 这是**平台层**的限制，页面代码绕不过去（服务器在返回 HTML 之前就回了 403）。所以下面那套「微信内导出降级」在当前托管上其实触发不到——它保的是另一种情况：托管方不拦微信时（比如自己放到别的服务器），页面自己得能搬记录。两层各管一层，别把其中一层当成路已经通了。
+> - **GitHub Pages**：不拦微信 UA。按微信 UA 实测返回 200，拿到的就是工作台本体，微信里直接能用；点导出会走页面内的降级（只读文本框 ＋「全选并复制」），复制后粘到聊天窗口或备忘录即可。
+> - **workbuddy.host**：托管层在返回 HTML 之前就按 UA 拦下（403），微信里只能看到一张「当前应用不支持在微信内打开」的引导页，带一个「复制链接」按钮。这是平台层限制，页面代码绕不过去，只能复制到 Safari ／ Chrome 里打开。
+>
+> 两层各管一层：平台放不放行是一层，页面自己能不能搬记录是另一层。GitHub Pages 这层放行了，所以「微信内导出降级」在那边真正用得上。
 
 **建议路径**：
 
@@ -162,7 +165,7 @@
 **进度搬运**：首页底部两块——「导出学习记录」「导入恢复」。
 
 - 电脑和手机浏览器：导出一份 `系统思维学习记录_YYYYMMDD.json`，换设备时导入
-- **托管方不拦微信时**（自建服务器等）：点导出会弹一个只读文本框，点「全选并复制」把记录复制走，粘到自己的聊天窗口或备忘录；新设备上打开同一页，点「导入恢复」贴回来。当前 workbuddy.link 上这条走不到，见上一节
+- **微信里**（GitHub Pages）：点导出会弹一个只读文本框，点「全选并复制」把记录复制走，粘到自己的聊天窗口或备忘录；新设备上打开同一页，点「导入恢复」贴回来。workbuddy.host 上微信进不来，那条走不到
 
 ---
 
@@ -207,7 +210,7 @@ _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys
 
 ### 发布
 
-- **GitHub Pages**：推送到 `main` 后，`.github/workflows/pages.yml` 会把 `_publish/` 整目录发出去。首次使用要在仓库 **Settings → Pages → Source** 选 `GitHub Actions`。入口是 `_publish/index.html`（与 `sys-think.html` 逐字节相同），**主页文件名不需要改**。
+- **GitHub Pages**：已开启（Source = GitHub Actions），推送到 `main` 后 `.github/workflows/pages.yml` 会把 `_publish/` 整目录发出去，约 1 分钟生效。入口是 `_publish/index.html`（与 `sys-think.html` 逐字节相同），**主页文件名不需要改**。
 - **workbuddy.link**：同一份 `_publish/`，入口 `sys-think.html`。
 
 ---
@@ -257,7 +260,7 @@ npm test
 
 ## 七、现在到哪一步
 
-**已完成**：24 考点 / 192 题 / 24 演示 / 四章章末 / 12 题定起点 / 跨模块总览 / 争议页 / 部署副本 / workbuddy.link 上线。验收 681 项全绿。
+**已完成**：24 考点 / 192 题 / 24 演示 / 四章章末 / 12 题定起点 / 跨模块总览 / 争议页 / 部署副本 / GitHub Pages 上线（微信内可开）/ workbuddy.link 上线。验收 681 项全绿。
 
 **未完成**：
 
@@ -266,7 +269,8 @@ npm test
 
 **已知局限**：
 
-- **微信内打不开**：托管层按 UA 拦截，微信里只能看到「请在浏览器中打开」的引导页。要转发给朋友，得让对方点复制链接再去浏览器
+- **workbuddy.host 上微信内打不开**：托管层按 UA 拦截，微信里只能看到「请在浏览器中打开」的引导页；GitHub Pages 那条没有这个问题，转发请用它
+- 微信内能打开是按 UA 实测（HTTP 200 ＋ 页面本体），真机逐页走查仍未做
 - 只覆盖 M0—M3。原书还有 M4—M7（基模、杠杆点等），属 P0 范围外，尚未出题
 - 题干情境全部另写，未使用三本书的原有案例——这是刻意的，考的时候不能让人靠回忆书里的例子
 - 目前只有作者一人完整走完过，样本量为 1
