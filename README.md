@@ -231,6 +231,9 @@ _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys
 ### 怎么跑
 
 ```bash
+git clone https://github.com/outdatecoder/sys-thinking.git
+cd sys-thinking
+
 npm install
 npx playwright install chromium    # 首次需要，装浏览器
 
