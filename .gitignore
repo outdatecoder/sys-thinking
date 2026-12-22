@@ -5,6 +5,9 @@
 # 手工备份
 .bak/
 
+# 依赖目录（npm install 生成）
+node_modules/
+
 # WorkBuddy 内部数据：工作日志含本机路径与个人备注，属于本地资料，不入公开仓库
 .workbuddy/
 .wbapp_*.genie

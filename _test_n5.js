@@ -4,6 +4,9 @@
    所以 B 组全部在验对回：那段话讲的机制，在实现里真的存在。
    ================================================================== */
 const { chromium } = require('playwright');
+// 浏览器通道：本机默认用 Edge；换机器或 CI 时设 PW_CHANNEL=chromium 走 playwright 自带浏览器
+const PW_CHANNEL = process.env.PW_CHANNEL || 'msedge';
+const launchOpts = () => (PW_CHANNEL === 'chromium' ? { headless: true } : { channel: PW_CHANNEL, headless: true });
 const fs = require('fs');
 const path = require('path');
 
@@ -20,7 +23,7 @@ function ok(name, cond, extra) {
 function sec(t) { console.log('\n' + t); }
 
 (async () => {
-  const b = await chromium.launch({ channel: 'msedge', headless: true });
+  const b = await chromium.launch(launchOpts());
   const ctx = await b.newContext({ viewport: { width: 1100, height: 900 } });
   const p = await ctx.newPage();
   const errs = [];

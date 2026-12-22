@@ -5,6 +5,9 @@
    用法：node _test_all.js
 */
 const { chromium } = require('playwright');
+// 浏览器通道：本机默认用 Edge；换机器或 CI 时设 PW_CHANNEL=chromium 走 playwright 自带浏览器
+const PW_CHANNEL = process.env.PW_CHANNEL || 'msedge';
+const launchOpts = () => (PW_CHANNEL === 'chromium' ? { headless: true } : { channel: PW_CHANNEL, headless: true });
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -19,7 +22,7 @@ function ok(name, cond, extra) {
 function sec(t) { console.log('\n== ' + t); }
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch(launchOpts());
   const ctx = await browser.newContext({ viewport: { width: 1024, height: 720 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));

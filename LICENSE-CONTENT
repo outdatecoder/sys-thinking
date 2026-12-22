@@ -1,0 +1,50 @@
+学习内容许可 · CC BY-NC-SA 4.0
+================================
+
+本仓库的「学习内容」采用 署名—非商业性使用—相同方式共享 4.0 国际
+（Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International）
+协议许可。
+
+协议全文：
+  中文  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans
+  英文  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en
+
+你可以自由地：
+  · 复制、分发这些内容
+  · 改写、改编、基于它做新的东西
+条件是：
+  · 署名（BY）—— 注明来源与作者
+  · 非商业性使用（NC）—— 不得用于商业目的
+  · 相同方式共享（SA）—— 改过的作品要以同样的协议发布
+
+## 覆盖范围
+
+「学习内容」指：
+
+  - 系统思维P0知识点与样题.html（内容母本：考点、判据、题面、讲解、施工记录）
+  - 系统思维题库数据.json、_data_all.js
+  - 系统思维工作台.html、sys-think.html、_publish/ 下两份成品
+  - _m1_fix.py、_m2_fix.py、_m3_fix.py 中的题目、讲解、演示文案与数据
+  - _m0_build.py 中的 FIX 正文、_m0_data.js
+  - README.md、投稿文案.md、系统思维工作台_实施计划_v2.md、系统思维三书评估报告.html
+  - 其余原型页与演示台中的教学文案
+
+## 不覆盖
+
+程序代码（构建脚本、验收脚本、页面模板的代码部分）采用 MIT 许可，见 LICENSE。
+
+混合文件（如成品 HTML、_m0_build.py）中：
+  - 可复用的程序代码 → MIT
+  - 题目、讲解、演示等学习内容 → CC BY-NC-SA 4.0
+
+## 出处说明
+
+学习内容的知识结构参考了以下三本书，题目与情境均为原创，未摘录原书段落：
+
+  - 《系统之美》（德内拉·梅多斯）
+  - 《系统思考》（丹尼斯·舍伍德）
+  - 《如何系统思考》（邱昭良）
+
+如需引用，建议署名形式：
+
+  系统思维学习台 · https://github.com/outdatecoder/sys-thinking

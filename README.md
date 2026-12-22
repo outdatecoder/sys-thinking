@@ -1,11 +1,34 @@
 # 系统思维学习台
 
+[![License: MIT](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-2F6F62.svg)](LICENSE)
+[![Content: CC BY-NC-SA 4.0](https://img.shields.io/badge/%E5%86%85%E5%AE%B9-CC%20BY--NC--SA%204.0-2F6F62.svg)](LICENSE-CONTENT)
+
 一个单文件的中文交互学习工作台：把《系统之美》《系统思考》《如何系统思考》三本书的知识结构，落成 **4 个模块 / 24 个考点 / 192 道题 / 24 个可操作演示**。
 
 打开就是一台能用的学习机——不注册、不联网、进度存在自己的设备上，也能导成文件带走。
 
-**在线地址**：https://sys-thinking.app.workbuddy.host/?sharecode=B4TJAYYBZU
-（入口页文件名 `sys-think.html`，根路径由 `index.html` 接管，两份内容完全相同）
+| | |
+|---|---|
+| 仓库 | https://github.com/outdatecoder/sys-thinking |
+| 在线体验 | https://sys-thinking.app.workbuddy.host/?sharecode=B4TJAYYBZU |
+| GitHub Pages | https://outdatecoder.github.io/sys-thinking/ （开启 Pages 后可用，见下方「发布」） |
+| 本地打开 | 下载 `sys-think.html` 双击即可（单文件，零外部依赖） |
+
+> 在线地址的入口页是 `sys-think.html`，根路径由 `index.html` 接管，两份内容完全相同。微信内置浏览器会被托管平台按 UA 拦下（返回 403 引导页），请复制链接到 Safari / Chrome 打开，详见「怎么用」。
+
+---
+
+## 目录
+
+- [一、这是什么](#一这是什么)
+- [二、四个模块](#二四个模块)
+- [三、六个不那么常见的设计决定](#三六个不那么常见的设计决定)
+- [四、怎么用](#四怎么用)
+- [五、文件与构建链](#五文件与构建链)
+- [六、验收](#六验收)
+- [七、现在到哪一步](#七现在到哪一步)
+- [八、出处](#八出处)
+- [九、许可](#九许可)
 
 ---
 
@@ -121,7 +144,7 @@
 
 ## 四、怎么用
 
-**打开方式**：直接访问上面的在线地址，或双击本地 HTML 文件。手机浏览器打开后可「添加到主屏幕」，当 App 用。
+**打开方式**：直接访问上面的在线地址，或下载 `sys-think.html` 双击打开。手机浏览器打开后可「添加到主屏幕」，当 App 用。
 
 > **微信里点链接会怎样**：托管层会先拦一道——微信内置浏览器拿到的不是页面，而是一张「请在浏览器中打开」的提示页，上面写着「当前应用不支持在微信内打开」，并给一个「复制链接」按钮。点复制，粘到 Safari ／ Chrome 里打开即可。
 >
@@ -159,6 +182,10 @@
 | `_m0_build.py` / `_m0_why.py` / `_build.py` / `_gen.py` | 构建链四步 |
 | `_m1_fix.py` / `_m2_fix.py` / `_m3_fix.py` | 各模块的正文、演示数据、详解 |
 | `_test_*.js` | 九套验收脚本 |
+| `.github/workflows/pages.yml` | 把 `_publish/` 发到 GitHub Pages |
+| `package.json` | 验收脚本的入口（`npm test`）与 playwright 依赖 |
+| `LICENSE` / `LICENSE-CONTENT` | 代码 MIT / 学习内容 CC BY-NC-SA 4.0 |
+| `.learnings/` | 施工复盘：踩过的坑与定下来的规矩 |
 
 ### 构建链（幂等，可重跑）
 
@@ -169,7 +196,7 @@ _build.py      母本 → _data_all.js
 _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys-think.html）
 ```
 
-两轮跑完，`_data_all.js`、产物、`sys-think.html`、`_publish/` 两份、题库 JSON、母本这几份文件的 md5 必须一致。`_gen.py` 会顺手删掉旧名副本（`DEPLOY_OLD`），留着就会有人打开错的那一份，然后以为线上没更新。
+需要 Python 3（无第三方依赖）。两轮跑完，`_data_all.js`、产物、`sys-think.html`、`_publish/` 两份、题库 JSON、母本这几份文件的 md5 必须一致。`_gen.py` 会顺手删掉旧名副本（`DEPLOY_OLD`），留着就会有人打开错的那一份，然后以为线上没更新。
 
 ### 改内容的流程
 
@@ -177,6 +204,11 @@ _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys
 2. 依次跑构建链四步
 3. 跑九套验收
 4. 若改了图，额外跑 `_test_fig.js` 查图文方向
+
+### 发布
+
+- **GitHub Pages**：推送到 `main` 后，`.github/workflows/pages.yml` 会把 `_publish/` 整目录发出去。首次使用要在仓库 **Settings → Pages → Source** 选 `GitHub Actions`。入口是 `_publish/index.html`（与 `sys-think.html` 逐字节相同），**主页文件名不需要改**。
+- **workbuddy.link**：同一份 `_publish/`，入口 `sys-think.html`。
 
 ---
 
@@ -196,7 +228,20 @@ _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys
 | `_test_n5.js` | 33 | 「还没定论」四段各自对回一处实现 |
 | `_test_sec.js` | 21 | 负向用例：路由注入、畸形导入、零外链、CSP 就绪 |
 
-测试依赖 Node 与 playwright（用本机 Chromium/Edge），在仓库根目录直接 `node _test_n0.js` 即可——脚本用 `__dirname` 定位产物，不依赖绝对路径。
+### 怎么跑
+
+```bash
+npm install
+npx playwright install chromium    # 首次需要，装浏览器
+
+# 方式一：用 playwright 自带的 Chromium
+PW_CHANNEL=chromium npm test       # Windows PowerShell: $env:PW_CHANNEL="chromium"; npm test
+
+# 方式二：用本机 Edge（默认）
+npm test
+```
+
+单跑某一套：`node _test_n0.js`。脚本用 `__dirname` 定位产物，不依赖绝对路径。
 
 其中几条来自踩过的坑，值得单独说：
 
@@ -236,3 +281,14 @@ _gen.py        合包 → 产物 + sys-think.html + _publish/（index.html、sys
 章节名按三本书纸版目录逐一核过。每个考点末尾都留了出处，可回查原书。
 
 三本书对系统思维本身的批评，收在「还没定论的地方」那一页里。
+
+---
+
+## 九、许可
+
+- **代码**（构建脚本、验收脚本、页面模板的代码部分）：[MIT](LICENSE)
+- **学习内容**（题目、讲解、演示文案、成品 HTML 及其数据、文档）：[CC BY-NC-SA 4.0](LICENSE-CONTENT)
+
+学习内容的知识结构参考了上述三本书，题目与情境均为原创，未摘录原书段落。引用请署名：
+
+> 系统思维学习台 · https://github.com/outdatecoder/sys-thinking

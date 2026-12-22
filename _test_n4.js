@@ -6,6 +6,9 @@
      ④ 从冷启动直接跳 M3，M0 回来仍保留原进度，不互相覆盖
    另有母本第 5 节末的四条章末规格，逐条断言。 */
 const { chromium } = require('playwright');
+// 浏览器通道：本机默认用 Edge；换机器或 CI 时设 PW_CHANNEL=chromium 走 playwright 自带浏览器
+const PW_CHANNEL = process.env.PW_CHANNEL || 'msedge';
+const launchOpts = () => (PW_CHANNEL === 'chromium' ? { headless: true } : { channel: PW_CHANNEL, headless: true });
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -63,7 +66,7 @@ async function reset(p, hash) {
 }
 
 (async () => {
-  const b = await chromium.launch({ channel: 'msedge', headless: true });
+  const b = await chromium.launch(launchOpts());
   const c = await b.newContext({ viewport: { width: 1100, height: 900 } });
   const p = await c.newPage();
   const errs = [];

@@ -5,6 +5,9 @@
    用法：node _test_n0.js
 */
 const { chromium } = require('playwright');
+// 浏览器通道：本机默认用 Edge；换机器或 CI 时设 PW_CHANNEL=chromium 走 playwright 自带浏览器
+const PW_CHANNEL = process.env.PW_CHANNEL || 'msedge';
+const launchOpts = () => (PW_CHANNEL === 'chromium' ? { headless: true } : { channel: PW_CHANNEL, headless: true });
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -53,7 +56,7 @@ const SRC = fs.readFileSync(path.join(DIR, '系统思维工作台.html'), 'utf8'
   ok('体积 ≤ 700KB（N0—N4 全接：四模块 ＋ 章末/定起点/总览）', kb <= 700, kb.toFixed(0) + 'KB');
 
   /* ---------------- B 组：交互 ---------------- */
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch(launchOpts());
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 780 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));

@@ -9,6 +9,9 @@
         实际执行由用户在已装 playwright 的环境运行；审查沙箱不装依赖、不联网。
 */
 const { chromium } = require('playwright');
+// 浏览器通道：本机默认用 Edge；换机器或 CI 时设 PW_CHANNEL=chromium 走 playwright 自带浏览器
+const PW_CHANNEL = process.env.PW_CHANNEL || 'msedge';
+const launchOpts = () => (PW_CHANNEL === 'chromium' ? { headless: true } : { channel: PW_CHANNEL, headless: true });
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -37,7 +40,7 @@ const MAL_SCRIPT = '<script>alert(1)<\/script>';
      prodHtml.indexOf('http://www.w3.org/2000/svg') > 0);
 
   /* ---------------- A 组 + B 组 + D 组：浏览器端 ---------------- */
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch(launchOpts());
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 780 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));

@@ -1,0 +1,18 @@
+{
+  "name": "sys-thinking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "系统思维学习台：单文件中文交互学习工作台（4 模块 / 24 考点 / 192 题 / 24 演示）",
+  "license": "MIT",
+  "scripts": {
+    "test": "node _test_all.js && node _test_n0.js && node _test_n1.js && node _test_n2.js && node _test_n3.js && node _test_fig.js && node _test_n4.js && node _test_n5.js && node _test_sec.js",
+    "test:fig": "node _test_fig.js",
+    "build": "python _m0_build.py && python _m0_why.py && python _build.py && python _gen.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
