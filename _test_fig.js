@@ -8,11 +8,11 @@
    用法：node _test_fig.js
 */
 const { chromium } = require('playwright');
+const path = require('path');
+const { pathToFileURL } = require('url');
 
-const FILE = 'file:///D:/WorkBuddy/' + encodeURIComponent('个人学习工作台') + '/' +
-             encodeURIComponent('系统思维工作台.html');
-const DOC = 'file:///D:/WorkBuddy/' + encodeURIComponent('个人学习工作台') + '/' +
-            encodeURIComponent('系统思维P0知识点与样题.html');
+const FILE = pathToFileURL(path.join(__dirname, '系统思维工作台.html')).href;
+const DOC = pathToFileURL(path.join(__dirname, '系统思维P0知识点与样题.html')).href;
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {

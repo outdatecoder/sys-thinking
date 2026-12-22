@@ -8,9 +8,9 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
-const FILE = 'file:///D:/WorkBuddy/' + encodeURIComponent('个人学习工作台') + '/' +
-             encodeURIComponent('系统思维工作台.html');
+const FILE = pathToFileURL(path.join(__dirname, '系统思维工作台.html')).href;
 const SRC = fs.readFileSync(path.join(__dirname, '系统思维工作台.html'), 'utf8');
 const MASTER = fs.readFileSync(path.join(__dirname, '系统思维P0知识点与样题.html'), 'utf8');
 

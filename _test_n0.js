@@ -7,10 +7,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
-const DIR = 'D:/WorkBuddy/' + '个人学习工作台';
-const FILE = 'file:///D:/WorkBuddy/' + encodeURIComponent('个人学习工作台') + '/' +
-             encodeURIComponent('系统思维工作台.html');
+const DIR = __dirname;
+const FILE = pathToFileURL(path.join(DIR, '系统思维工作台.html')).href;
 
 let pass = 0, fail = 0;
 const errs = [];

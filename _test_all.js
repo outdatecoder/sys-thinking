@@ -5,9 +5,10 @@
    用法：node _test_all.js
 */
 const { chromium } = require('playwright');
+const path = require('path');
+const { pathToFileURL } = require('url');
 
-const FILE = 'file:///D:/WorkBuddy/' + encodeURIComponent('个人学习工作台') + '/' +
-             encodeURIComponent('系统思维工作台.html');
+const FILE = pathToFileURL(path.join(__dirname, '系统思维工作台.html')).href;
 
 let pass = 0, fail = 0;
 const errs = [];
